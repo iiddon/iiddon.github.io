@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.iiddon.ingetin",
+      "sha256_cert_fingerprints": [
+        "9C:41:A3:84:25:93:1B:20:D6:50:1C:DC:50:45:1A:21:B3:43:75:3D:48:F7:D8:3D:CF:7D:C9:43:95:B2:20:E1"
+      ]
+    }
+  }
+]
