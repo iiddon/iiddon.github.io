@@ -78,10 +78,17 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .lv{min-height:54px;border-radius:12px;border:2px solid transparent;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
 .lv b{font-size:14px}.lv small{font-size:11px;color:var(--muted)}
 .lv[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:none}
+.stp{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:14px;padding:5px 6px 5px 12px}
+.stp span{flex:1;font-size:13px;font-weight:700;color:var(--muted)}
+.stp b{min-width:26px;text-align:center;font-size:18px;font-family:'Bricolage Grotesque',sans-serif}
+.sbtn{width:44px;height:44px;border-radius:12px;background:var(--surf2);font-size:22px;font-weight:700;box-shadow:inset 0 -3px 0 rgba(0,0,0,.16)}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--surf);border-top-color:var(--accent);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .chips{display:flex;gap:8px;flex-wrap:wrap;flex:none}
 .chips span{padding:8px 12px;border-radius:10px;background:var(--bg);font-size:14px;font-weight:600}
 .pv{flex:1;min-height:70px;container-type:size;display:flex;align-items:center;justify-content:center;gap:18px;border-radius:18px;background:var(--bg);padding:12px;overflow:hidden;perspective:700px}
-.pvg{height:min(100cqh,360px,58cqw);width:auto;aspect-ratio:1;display:grid;transform:rotateX(24deg) rotateZ(-6deg);flex:none}
+.pvg{height:min(100cqh,360px,58cqw);max-width:58cqw;width:auto;aspect-ratio:1;display:grid;transform:rotateX(24deg) rotateZ(-6deg);flex:none}
 .pvg div{display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
 .pvs{display:flex;flex-direction:column;gap:10px;min-width:0;flex:0 1 auto}
 .pvs .lab{white-space:nowrap}
@@ -271,7 +278,7 @@ const MODECOL={daily:'#FFD866',challenge:'#FF9E8A',level:'#B9A7FF',mystery:'#C9F
 const HOMEMODES=[['level','Klasik','Klasik'],['challenge','Tantangan','Waktu'],['mystery','Misteri','Misteri']];
 const RULE_EX={n:4,clues:[[0,0,4],[0,3,2],[2,3,6],[3,0,4]],sol:[[0,0,1,1],[0,2,0,3],[1,2,3,3],[2,0,3,1]]};
 const KEY='shikaku-v1';
-const DEF=()=>({best:{},count:{},history:[],dailyDone:{},theme:'malam',sound:true,haptic:true,motion3d:true,autoCheck:true,cb:false,homeMode:'level',level:7,mlevel:7,seenHelp:false});
+const DEF=()=>({best:{},count:{},history:[],dailyDone:{},theme:'malam',sound:true,haptic:true,motion3d:true,autoCheck:true,cb:false,homeMode:'level',level:7,mlevel:7,cr:16,cc:16,seenHelp:false});
 const MONTHS=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const sv=(w,p,x='')=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${x}>${p}</svg>`;
 const I={
@@ -311,21 +318,21 @@ function shuffle(a,rand){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.
 function shade(hex,k){const n=parseInt(hex.slice(1),16);const f=v=>Math.max(0,Math.min(255,Math.round(v*(1+k))));return'#'+[f(n>>16),f(n>>8&255),f(n&255)].map(v=>v.toString(16).padStart(2,'0')).join('');}
 
 /* ================= PUZZLE ENGINE ================= */
-function partition(n,rand){const max=n<=5?6:n<=6?8:n<=7?10:n<=9?14:n<=12?16:18;const parts=[];const st=[[0,0,n-1,n-1]];
+function partition(R,C,rand){const n=Math.max(R,C);const max=n<=5?6:n<=6?8:n<=7?10:n<=9?14:n<=12?16:n<=15?18:20;const parts=[];const st=[[0,0,R-1,C-1]];
   while(st.length){const x=st.pop();const h=x[2]-x[0]+1,w=x[3]-x[1]+1,a=h*w;
     if(a<=2||(a<=max&&rand()<0.3)){parts.push(x);continue;}
     const hz=h>w?true:w>h?false:rand()<.5;
     if(hz){const k=x[0]+Math.floor(rand()*(h-1));st.push([x[0],x[1],k,x[3]],[k+1,x[1],x[2],x[3]]);}
     else{const k=x[1]+Math.floor(rand()*(w-1));st.push([x[0],x[1],x[2],k],[x[0],k+1,x[2],x[3]]);}}
   return parts;}
-function withClues(n,parts,rand){const items=parts.map(p=>{const r=p[0]+Math.floor(rand()*(p[2]-p[0]+1)),c=p[1]+Math.floor(rand()*(p[3]-p[1]+1));return{clue:[r,c,(p[2]-p[0]+1)*(p[3]-p[1]+1)],sol:p};});
-  items.sort((a,b)=>a.clue[0]-b.clue[0]||a.clue[1]-b.clue[1]);return{n,clues:items.map(i=>i.clue),sol:items.map(i=>i.sol)};}
-function countSolutions(pz,limit,budget){const n=pz.n,N=n*n;budget=budget||20000;
+function withClues(R,C,parts,rand){const items=parts.map(p=>{const r=p[0]+Math.floor(rand()*(p[2]-p[0]+1)),c=p[1]+Math.floor(rand()*(p[3]-p[1]+1));return{clue:[r,c,(p[2]-p[0]+1)*(p[3]-p[1]+1)],sol:p};});
+  items.sort((a,b)=>a.clue[0]-b.clue[0]||a.clue[1]-b.clue[1]);return{n:R===C?R:Math.max(R,C),r:R,c:C,clues:items.map(i=>i.clue),sol:items.map(i=>i.sol)};}
+function countSolutions(pz,limit,budget){const R=pz.r,n=pz.c,N=R*n;budget=budget||20000;
   const owner=new Int16Array(N).fill(-1);pz.clues.forEach((k,i)=>{owner[k[0]*n+k[1]]=i;});
-  const byCell=Array.from({length:N},()=>[]);const maxA=Math.min(N,n<=7?12:16);
+  const byCell=Array.from({length:N},()=>[]);const maxA=Math.min(N,Math.max(R,n)<=7?12:16);
   pz.clues.forEach(([r,c,v],i)=>{const areas=pz.hide&&pz.hide[i]?Array.from({length:maxA},(_,k)=>k+1):[v];
-    areas.forEach(A=>{for(let h=1;h<=A;h++){if(A%h)continue;const w=A/h;if(h>n||w>n)continue;
-      for(let r1=r-h+1;r1<=r;r1++)for(let c1=c-w+1;c1<=c;c1++){if(r1<0||c1<0||r1+h>n||c1+w>n)continue;let ok=true;
+    areas.forEach(A=>{for(let h=1;h<=A;h++){if(A%h)continue;const w=A/h;if(h>R||w>n)continue;
+      for(let r1=r-h+1;r1<=r;r1++)for(let c1=c-w+1;c1<=c;c1++){if(r1<0||c1<0||r1+h>R||c1+w>n)continue;let ok=true;
         for(let rr=r1;rr<r1+h&&ok;rr++)for(let cc=c1;cc<c1+w;cc++){const q=rr*n+cc;if(owner[q]!==-1&&owner[q]!==i){ok=false;break;}}
         if(ok){const q=[r1,c1,r1+h-1,c1+w-1];for(let rr=r1;rr<r1+h;rr++)for(let cc=c1;cc<c1+w;cc++)byCell[rr*n+cc].push([i,q]);}}}});});
   const cov=new Uint8Array(N),used=new Uint8Array(pz.clues.length);let count=0,steps=0;
@@ -336,28 +343,39 @@ function countSolutions(pz,limit,budget){const n=pz.n,N=n*n;budget=budget||20000
     if(best<0){count++;return;}if(bc===0)return;
     for(const[i,q]of byCell[best]){if(used[i]||!free(q))continue;used[i]=1;set(q,1);rec();set(q,0);used[i]=0;if(count>=limit)return;}})();
   return steps>budget?limit:count;}
-function makePuzzle(n,rand){let last=null,best=null;const want=n<=5?4:n>=12?2:6;let found=0;
-  for(let t=0;t<(n>=12?400:500)&&found<want;t++){const parts=partition(n,rand);
-    for(let k=0;k<6;k++){const pz=withClues(n,parts,rand);last=pz;
-      if(countSolutions(pz,2,n>=12?60000:20000)===1){found++;if(!best||pz.clues.length<best.clues.length)best=pz;break;}}}
+function makePuzzle(R,C,rand){if(typeof C==='function'){rand=C;C=R;}const n=Math.max(R,C);if(n>=16)return makeBig(R,C,rand);let last=null,best=null;const want=n<=5?4:n>=12?(n>=16?1:2):6;let found=0;const t0=Date.now();
+  for(let t=0;t<(n>=16?160:n>=12?400:500)&&found<want;t++){if(n>=16&&Date.now()-t0>2500)break;const parts=partition(R,C,rand);
+    for(let k=0;k<(n>=16?3:6);k++){const pz=withClues(R,C,parts,rand);last=pz;
+      if(countSolutions(pz,2,n>=16?40000:n>=12?60000:20000)===1){found++;if(!best||pz.clues.length<best.clues.length)best=pz;break;}}}
   return best||last;}
-function makeMystery(n,rand){const pz=makePuzzle(n,rand);pz.hide=pz.clues.map(()=>0);const order=shuffle(pz.clues.map((_,i)=>i),rand);let hidden=0;const cap=Math.ceil(pz.clues.length*0.35);
+function smartClues(R,C,parts,rand){const items=parts.map(p=>{const A=(p[2]-p[0]+1)*(p[3]-p[1]+1);let best=[],bc=1e9;
+  for(let r=p[0];r<=p[2];r++)for(let c=p[1];c<=p[3];c++){let cnt=0;for(let h=1;h<=A;h++){if(A%h)continue;const w=A/h;if(h>R||w>C)continue;for(let r1=r-h+1;r1<=r;r1++)for(let c1=c-w+1;c1<=c;c1++){if(r1<0||c1<0||r1+h>R||c1+w>C)continue;cnt++;}}
+    if(cnt<bc){bc=cnt;best=[[r,c]];}else if(cnt===bc)best.push([r,c]);}
+  const q=best[Math.floor(rand()*best.length)];return{clue:[q[0],q[1],A],sol:p};});
+  items.sort((a,b)=>a.clue[0]-b.clue[0]||a.clue[1]-b.clue[1]);return{n:Math.max(R,C),r:R,c:C,clues:items.map(i=>i.clue),sol:items.map(i=>i.sol)};}
+function makeBig(R,C,rand){const t0=Date.now();let last=null;
+  const sub=(r,c,r0,c0)=>{for(let t=0;t<400;t++){const pz=smartClues(r,c,partition(r,c,rand),rand);if(countSolutions(pz,2,60000)===1)return pz.sol.map(q=>[q[0]+r0,q[1]+c0,q[2]+r0,q[3]+c0]);}return null;};
+  while(Date.now()-t0<6000){const R1=Math.floor(R/2),C1=Math.floor(C/2);const qs=[sub(R1,C1,0,0),sub(R1,C-C1,0,C1),sub(R-R1,C1,R1,0),sub(R-R1,C-C1,R1,C1)];if(qs.some(x=>!x))continue;
+    const pz=smartClues(R,C,[].concat(...qs),rand);last=pz;if(countSolutions(pz,2,400000)===1)return pz;}
+  return last||smartClues(R,C,partition(R,C,rand),rand);}
+function normPz(pz){if(pz&&!pz.r){pz.r=pz.c=pz.n;}return pz;}
+function makeMystery(n,rand){const pz=makePuzzle(n,n,rand);pz.hide=pz.clues.map(()=>0);const order=shuffle(pz.clues.map((_,i)=>i),rand);let hidden=0;const cap=Math.ceil(pz.clues.length*0.35);
   for(const i of order){if(hidden>=cap)break;pz.hide[i]=1;if(countSolutions(pz,2,6000)===1)hidden++;else pz.hide[i]=0;}
   return pz;}
-const DCACHE={};const dailyFor=d=>DCACHE[d]||(DCACHE[d]=makePuzzle(7,rng(hash('daily-'+d))));
+const DCACHE={};const dailyFor=d=>DCACHE[d]||(DCACHE[d]=makePuzzle(7,7,rng(hash('daily-'+d))));
 
 /* ================= STATE ================= */
 const S={screen:'home',mode:'daily',day:null,pz:RULE_EX,rects:[],hist:[],marks:{},drag:null,sec:0,hints:0,focus:-1,stage:0,markMode:false,confirm:null,chLeft:180,chCount:0,msg:'',bad:false,result:null,saved:null,prof:DEF(),newId:null,zoom:1,pan:false,reveal:false};
 function migrate(o){const p=Object.assign(DEF(),{});o=o||{};
-  ['best','history','dailyDone','theme','sound','haptic','motion3d','autoCheck','cb','count','homeMode','level','mlevel','seenHelp'].forEach(k=>{if(o[k]!==undefined)p[k]=o[k];});
+  ['best','history','dailyDone','theme','sound','haptic','motion3d','autoCheck','cb','count','homeMode','level','mlevel','cr','cc','seenHelp'].forEach(k=>{if(o[k]!==undefined)p[k]=o[k];});
   if(o.lastDaily)p.dailyDone[o.lastDaily]=true;
   if(!THEMES.some(t=>t.id===p.theme))p.theme='malam';
   if(!HOMEMODES.some(m=>m[0]===p.homeMode))p.homeMode='level';
   p.history=(p.history||[]).filter(h=>MODES[h.m]).slice(0,300);
-  if(!o.count){p.history.forEach(h=>{const k=keyOf(h.m,h.n);p.count[k]=(p.count[k]||0)+1;});}
+  if(!o.count){p.history.forEach(h=>{const k=keyOf(h.m,h.r||h.n,h.c||h.n);p.count[k]=(p.count[k]||0)+1;});}
   return p;}
-function keyOf(mode,n){return mode==='daily'?'daily':mode==='challenge'?'challenge':mode==='mystery'?'m'+n:String(n);}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');S.prof=migrate(d&&d.prof);const g=d&&d.game;S.saved=g&&MODES[g.mode]&&!g.pz.mask?g:null;}catch(_){S.prof=migrate(null);}}
+function keyOf(mode,R,C){C=C||R;return mode==='daily'?'daily':mode==='challenge'?'challenge':mode==='mystery'?'m'+R:R===C&&R<=15?String(R):R+'x'+C;}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');S.prof=migrate(d&&d.prof);const g=d&&d.game;S.saved=g&&MODES[g.mode]&&!g.pz.mask?g:null;if(S.saved)normPz(S.saved.pz);}catch(_){S.prof=migrate(null);}}
 function snap(){return{mode:S.mode,pz:S.pz,rects:S.rects,marks:S.marks,sec:S.sec,hints:S.hints,day:S.day};}
 const keepable=()=>S.screen==='play'&&S.mode!=='challenge'&&S.rects.length;
 function persist(){const game=keepable()?snap():S.saved;try{localStorage.setItem(KEY,JSON.stringify({prof:S.prof,game}));}catch(_){}}
@@ -386,11 +404,11 @@ const head=(title,extra='')=>`<div class="head"><button class="icon-btn" data-ac
 const rec=k=>P().best[k]!=null?(k==='challenge'?P().best[k]+' puzzle':fmt(P().best[k])):'—';
 const cnt=k=>(P().count[k]||0)+' kali';
 
-function previewCells(n,kind){const rand=rng(hash('pv-'+kind+n));const parts=partition(n,rand);const C=cols();const cells=Array.from({length:n*n},()=>({bg:'var(--cell)',fg:'var(--text)',t:''}));
-  parts.forEach((q,i)=>{const filled=i%3!==2;for(let r=q[0];r<=q[2];r++)for(let c=q[1];c<=q[3];c++){const m=cells[r*n+c];if(filled){m.bg=C[i%7];m.fg='#1A1833';}}
-    if(n<=9&&!filled){cells[q[0]*n+q[1]].t=kind==='mystery'&&i%2===0?'?':String((q[2]-q[0]+1)*(q[3]-q[1]+1));}});
-  const gap=n<=7?4:n<=9?3:2,rad=n<=7?6:n<=9?4:2,fs=n<=5?14:n<=7?11:9;
-  return `<div class="pvg" style="grid-template-columns:repeat(${n},minmax(0,1fr));grid-template-rows:repeat(${n},minmax(0,1fr));gap:${gap}px">${cells.map(c=>`<div style="border-radius:${rad}px;background:${c.bg};color:${c.fg};font-size:${fs}px">${c.t}</div>`).join('')}</div>`;}
+function previewCells(R,kind,Cc){Cc=Cc||R;const n=Math.max(R,Cc);const rand=rng(hash('pv-'+kind+R+'x'+Cc));const parts=partition(R,Cc,rand);const C=cols();const cells=Array.from({length:R*Cc},()=>({bg:'var(--cell)',fg:'var(--text)',t:''}));
+  parts.forEach((q,i)=>{const filled=i%3!==2;for(let r=q[0];r<=q[2];r++)for(let c=q[1];c<=q[3];c++){const m=cells[r*Cc+c];if(filled){m.bg=C[i%7];m.fg='#1A1833';}}
+    if(n<=9&&!filled){cells[q[0]*Cc+q[1]].t=kind==='mystery'&&i%2===0?'?':String((q[2]-q[0]+1)*(q[3]-q[1]+1));}});
+  const gap=n<=7?4:n<=9?3:n<=15?2:1,rad=n<=7?6:n<=9?4:2,fs=n<=5?14:n<=7?11:9;
+  return `<div class="pvg" style="aspect-ratio:${Cc}/${R};height:min(100cqh,360px,calc(58cqw * ${R} / ${Cc}));max-width:none;grid-template-columns:repeat(${Cc},minmax(0,1fr));grid-template-rows:repeat(${R},minmax(0,1fr));gap:${gap}px">${cells.map(c=>`<div style="border-radius:${rad}px;background:${c.bg};color:${c.fg};font-size:${fs}px">${c.t}</div>`).join('')}</div>`;}
 function homeHTML(){const p=P(),d=today(),dd=dailyFor(d),done=!!p.dailyDone[d],C=cols(),svd=S.saved,hm=p.homeMode;
   let mini='';for(let r=0;r<7;r++)for(let c=0;c<7;c++){const k=dd.clues.find(k=>k[0]===r&&k[1]===c);let bg='var(--cell)',fg='var(--text)';
     if(done){const si=dd.sol.findIndex(q=>r>=q[0]&&r<=q[2]&&c>=q[1]&&c<=q[3]);bg=C[si%7];fg='#1A1833';}
@@ -398,9 +416,12 @@ function homeHTML(){const p=P(),d=today(),dd=dailyFor(d),done=!!p.dailyDone[d],C
   const seg=HOMEMODES.map(m=>`<button role="tab" aria-selected="${hm===m[0]}" data-act="homemode" data-v="${m[0]}"><span class="lbl-l">${m[1]}</span></button>`).join('');
   const pills=(list,key,cur)=>`<div class="levels" style="grid-template-columns:repeat(${list.length},minmax(0,1fr))">${list.map(l=>`<button class="lv" data-act="${key}" data-v="${l[0]}" aria-pressed="${cur===l[0]}"><b>${l[1]}</b><small>${l[0]}×${l[0]}</small></button>`).join('')}</div>`;
   let body='',pv='',go='';
-  if(hm==='level'){body=`<div class="mhead"><b>Klasik</b><span class="muted">Puzzle acak tanpa batas. Pilih ukuran papan.</span></div>${pills(SIZES,'level',p.level)}`;
-    pv=previewCells(p.level,'level')+`<div class="pvs"><div><div class="lab">REKOR ${p.level}×${p.level}</div><div class="disp">${rec(String(p.level))}</div></div><div><div class="lab">SELESAI</div><div class="disp">${cnt(String(p.level))}</div></div></div>`;
-    go=`<button class="go" style="background:var(--accent)" data-act="start" data-v="level">Main ${p.level} × ${p.level}</button>`;}
+  if(hm==='level'){const cu=p.level==='custom',R=cu?p.cr:p.level,Cc=cu?p.cc:p.level,k=keyOf('level',R,Cc);
+    const lv=`<div class="levels" style="grid-template-columns:repeat(6,minmax(0,1fr))">${SIZES.map(l=>`<button class="lv" data-act="level" data-v="${l[0]}" aria-pressed="${p.level===l[0]}"><b>${l[1]}</b><small>${l[0]}×${l[0]}</small></button>`).join('')}<button class="lv" data-act="level" data-v="custom" aria-pressed="${cu}"><b>Custom</b><small>${p.cr}×${p.cc}</small></button></div>`;
+    const stp=(key,label,val)=>`<div class="stp"><span>${label}</span><button class="sbtn" data-act="cstep" data-v="${key}:-1" aria-label="Kurangi ${label.toLowerCase()}" ${val<=16?'disabled':''}>−</button><b>${val}</b><button class="sbtn" data-act="cstep" data-v="${key}:1" aria-label="Tambah ${label.toLowerCase()}" ${val>=20?'disabled':''}>+</button></div>`;
+    body=`<div class="mhead"><b>Klasik</b><span class="muted">${cu?'Atur sendiri jumlah baris dan kolom, dari 16 sampai 20.':'Puzzle acak tanpa batas. Pilih ukuran papan.'}</span></div>${lv}${cu?`<div class="steps">${stp('cr','Baris',p.cr)}${stp('cc','Kolom',p.cc)}</div>`:''}`;
+    pv=previewCells(R,'level',Cc)+`<div class="pvs"><div><div class="lab">REKOR ${R}×${Cc}</div><div class="disp">${rec(k)}</div></div><div><div class="lab">SELESAI</div><div class="disp">${cnt(k)}</div></div></div>`;
+    go=`<button class="go" style="background:var(--accent)" data-act="start" data-v="level">Main ${R} × ${Cc}</button>`;}
   if(hm==='challenge'){body=`<div class="mhead"><b>Tantangan Waktu</b><span class="muted">Selesaikan puzzle 5 × 5 sebanyak mungkin sebelum waktu habis.</span></div><div class="chips"><span>3 menit</span><span>Papan 5 × 5</span></div>`;
     pv=previewCells(5,'challenge')+`<div class="pvs"><div><div class="lab">REKOR</div><div class="disp">${rec('challenge')}</div></div><div><div class="lab">DIMAINKAN</div><div class="disp">${cnt('challenge')}</div></div></div>`;
     go=`<button class="go" style="background:#FF9E8A" data-act="start" data-v="challenge">Mulai tantangan</button>`;}
@@ -424,7 +445,7 @@ function homeHTML(){const p=P(),d=today(),dd=dailyFor(d),done=!!p.dailyDone[d],C
       <div class="hero-foot"><div class="tilt"><div class="mini" id="mini" aria-hidden="true">${mini}</div></div></div>
     </section>
     <div class="side">
-      ${svd?`<div class="resume"><div class="t"><b>Lanjutkan ${MODES[svd.mode]}</b><span class="muted">${svd.pz.n} × ${svd.pz.n} · ${fmt(svd.sec)} · tersimpan otomatis</span></div><button class="btn primary" data-act="resume">Lanjutkan</button></div>`:''}
+      ${svd?`<div class="resume"><div class="t"><b>Lanjutkan ${MODES[svd.mode]}</b><span class="muted">${svd.pz.r} × ${svd.pz.c} · ${fmt(svd.sec)} · tersimpan otomatis</span></div><button class="btn primary" data-act="resume">Lanjutkan</button></div>`:''}
       <section class="modecard">
         <div class="seg" role="tablist" aria-label="Mode permainan">${seg}</div>
         ${body}
@@ -462,21 +483,22 @@ function playHTML(){return `<div class="screen play">
   </aside></div>`;}
 
 /* ---------- board ---------- */
-function geo(){const wrap=document.getElementById('wrap');if(!wrap)return null;const n=S.pz.n;
-  const fit=Math.max(200,Math.floor(Math.min(wrap.clientWidth,wrap.clientHeight)));const size=Math.floor(fit*S.zoom);
-  const gap=Math.max(3,Math.round(size*(n>=12?0.007:n>=9?0.010:n>=7?0.014:0.018)));const cell=(size-(n-1)*gap)/n;
-  return{n,size,gap,cell,step:cell+gap,rad:Math.max(4,Math.round(cell*0.18))};}
+function geo(){const wrap=document.getElementById('wrap');if(!wrap)return null;const R=S.pz.r,C=S.pz.c,n=Math.max(R,C);
+  const W=Math.max(200,wrap.clientWidth)*S.zoom,H=Math.max(200,wrap.clientHeight)*S.zoom;
+  const gp=n>=16?0.005:n>=12?0.007:n>=9?0.010:n>=7?0.014:0.018;const gap=Math.max(2,Math.round(Math.min(W,H)*gp));
+  const cell=Math.max(10,Math.min((W-(C-1)*gap)/C,(H-(R-1)*gap)/R));const step=cell+gap;
+  return{R,C,w:Math.floor(C*step-gap),h:Math.floor(R*step-gap),gap,cell,step,rad:Math.max(3,Math.round(cell*0.18))};}
 let G=null;
 const checkOn=()=>P().autoCheck||S.reveal;
 const zOf=x=>8+Math.min(46,area(x)*3);
 const PATS=['repeating-linear-gradient(45deg,rgba(0,0,0,.2) 0 4px,transparent 4px 10px)','radial-gradient(rgba(0,0,0,.28) 2px,transparent 2.5px) 0 0/10px 10px','repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 3px,transparent 3px 9px)','repeating-linear-gradient(90deg,rgba(0,0,0,.2) 0 3px,transparent 3px 9px)','linear-gradient(rgba(0,0,0,.2) 2px,transparent 2px) 0 0/12px 12px,linear-gradient(90deg,rgba(0,0,0,.2) 2px,transparent 2px) 0 0/12px 12px','repeating-linear-gradient(-45deg,rgba(0,0,0,.2) 0 4px,transparent 4px 10px)','repeating-linear-gradient(45deg,rgba(0,0,0,.16) 0 3px,transparent 3px 8px),repeating-linear-gradient(-45deg,rgba(0,0,0,.16) 0 3px,transparent 3px 8px)'];
-function drawBoard(full){const b=document.getElementById('board');if(!b)return;if(full||!G)G=geo();const g=G,n=g.n,C=cols(),pz=S.pz;
+function drawBoard(full){const b=document.getElementById('board');if(!b)return;if(full||!G)G=geo();const g=G,C=cols(),pz=S.pz;
   document.getElementById('wrap').classList.toggle('zoomed',S.zoom>1);b.classList.toggle('pan',S.pan);
-  if(full){b.style.width=b.style.height=g.size+'px';const cells=document.getElementById('cells');cells.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;cells.style.gap=g.gap+'px';
-    let h='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)h+=`<div data-r="${r}" data-c="${c}" style="border-radius:${g.rad}px"></div>`;cells.innerHTML=h;}
+  if(full){b.style.width=g.w+'px';b.style.height=g.h+'px';const cells=document.getElementById('cells');cells.style.gridTemplateColumns=`repeat(${g.C},minmax(0,1fr))`;cells.style.gridTemplateRows=`repeat(${g.R},minmax(0,1fr))`;cells.style.gap=g.gap+'px';
+    let h='';for(let r=0;r<g.R;r++)for(let c=0;c<g.C;c++)h+=`<div data-r="${r}" data-c="${c}" style="border-radius:${g.rad}px"></div>`;cells.innerHTML=h;}
   const box=x=>`left:${x.c1*g.step}px;top:${x.r1*g.step}px;width:${(x.c2-x.c1+1)*g.step-g.gap}px;height:${(x.r2-x.r1+1)*g.step-g.gap}px;border-radius:${g.rad+2}px;`;
   let h='';
-  if(S.drag){const x=norm(S.drag);h+=`<div class="band" style="left:0;width:${g.size}px;top:${x.r1*g.step-2}px;height:${(x.r2-x.r1+1)*g.step-g.gap+4}px"></div><div class="band" style="top:0;height:${g.size}px;left:${x.c1*g.step-2}px;width:${(x.c2-x.c1+1)*g.step-g.gap+4}px"></div>`;}
+  if(S.drag){const x=norm(S.drag);h+=`<div class="band" style="left:0;width:${g.w}px;top:${x.r1*g.step-2}px;height:${(x.r2-x.r1+1)*g.step-g.gap+4}px"></div><div class="band" style="top:0;height:${g.h}px;left:${x.c1*g.step-2}px;width:${(x.c2-x.c1+1)*g.step-g.gap+4}px"></div>`;}
   if(S.stage===2&&S.focus>=0)h+=`<div class="ov pulse" style="${box(toR(pz.sol[S.focus]))}border:3px dashed var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)"></div>`;
   const show=checkOn();
   S.rects.forEach(x=>{const f=check(pz,x);let st;
@@ -496,15 +518,15 @@ function check(pz,x){const cl=[];pz.clues.forEach((k,i)=>{if(inR(x,k[0],k[1]))cl
   if(pz.hide&&pz.hide[cl[0]])return{ok:true,idx:cl[0],guess:true};
   const v=pz.clues[cl[0]][2];if(v!==a)return{ok:false,why:`Luasnya ${a} kotak, padahal angkanya ${v}.`};return{ok:true,idx:cl[0]};}
 const filledOf=()=>S.rects.reduce((t,x)=>t+area(x),0);
-const isSolved=(pz,rects)=>{if(rects.reduce((t,x)=>t+area(x),0)!==pz.n*pz.n||!rects.every(r=>check(pz,r).ok))return false;
+const isSolved=(pz,rects)=>{if(rects.reduce((t,x)=>t+area(x),0)!==pz.r*pz.c||!rects.every(r=>check(pz,r).ok))return false;
   if(pz.hide)return rects.every(r=>{const i=pz.clues.findIndex(k=>inR(r,k[0],k[1]));return same(r,pz.sol[i]);});return true;};
 
-function drawPanel(){if(!document.getElementById('tVal'))return;const pz=S.pz,C=cols(),n=pz.n,show=checkOn();
+function drawPanel(){if(!document.getElementById('tVal'))return;const pz=S.pz,C=cols(),show=checkOn();
   document.getElementById('mTitle').textContent=MODES[S.mode];
-  document.getElementById('mSub').textContent=S.mode==='challenge'?`Selesai: ${S.chCount} puzzle`:S.mode==='daily'&&S.day!==today()?`Puzzle ${niceDate(S.day)}`:`${n} × ${n}`+(P().autoCheck?'':' · cek otomatis mati');
+  document.getElementById('mSub').textContent=S.mode==='challenge'?`Selesai: ${S.chCount} puzzle`:S.mode==='daily'&&S.day!==today()?`Puzzle ${niceDate(S.day)}`:`${pz.r} × ${pz.c}`+(P().autoCheck?'':' · cek otomatis mati');
   drawTimer();
   const ok={};if(show)S.rects.forEach(x=>{const f=check(pz,x);if(f.ok)ok[f.idx]=1;});
-  const filled=filledOf(),tot=n*n;
+  const filled=filledOf(),tot=pz.r*pz.c;
   document.getElementById('pFill').textContent=`${filled} / ${tot}`;
   document.getElementById('pBar').style.width=(filled/tot*100)+'%';
   document.getElementById('pDoneL').textContent=show?'Angka selesai':'Angka';
@@ -525,10 +547,11 @@ function drawTimer(){const l=document.getElementById('tLab'),v=document.getEleme
 
 /* ---------- stats & settings ---------- */
 function statsHTML(){const p=P();
-  const recs=[['Puzzle Harian','daily'],...SIZES.map(s=>['Klasik '+s[0]+' × '+s[0],String(s[0])]),['Tantangan Waktu','challenge'],...MSIZES.map(s=>['Misteri '+s[0]+' × '+s[0],'m'+s[0]])];
+  const custom=Object.keys(p.best).filter(k=>/^\d+x\d+$/.test(k)).sort().map(k=>['Custom '+k.replace('x',' × '),k]);
+  const recs=[['Puzzle Harian','daily'],...SIZES.map(s=>['Klasik '+s[0]+' × '+s[0],String(s[0])]),...custom,['Tantangan Waktu','challenge'],...MSIZES.map(s=>['Misteri '+s[0]+' × '+s[0],'m'+s[0]])];
   const m=today().slice(0,7);const hs=p.history.filter(h=>h.d&&h.d.slice(0,7)===m);const timed=hs.filter(h=>h.m!=='challenge');const avg=timed.length?fmt(timed.reduce((t,h)=>t+h.t,0)/timed.length):'—';
   const wd=[0,0,0,0,0,0,0];hs.forEach(h=>wd[parseD(h.d).getDay()]++);const days=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];const top=hs.length?days[wd.indexOf(Math.max(...wd))]:'—';
-  const rows=p.history.slice(0,20).map(h=>`<div class="hist-row"><div class="sq" style="background:${MODECOL[h.m]}"></div><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">${MODES[h.m]}${h.m==='challenge'?'':' · '+h.n+' × '+h.n}</div><div class="muted" style="font-size:13px">${niceDate(h.d)}${h.m==='challenge'?'':' · '+h.h+' petunjuk'}</div></div><div style="font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap">${h.m==='challenge'?h.h+' puzzle':fmt(h.t)}</div></div>`).join('');
+  const rows=p.history.slice(0,20).map(h=>`<div class="hist-row"><div class="sq" style="background:${MODECOL[h.m]}"></div><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">${MODES[h.m]}${h.m==='challenge'?'':' · '+(h.r||h.n)+' × '+(h.c||h.n)}</div><div class="muted" style="font-size:13px">${niceDate(h.d)}${h.m==='challenge'?'':' · '+h.h+' petunjuk'}</div></div><div style="font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap">${h.m==='challenge'?h.h+' puzzle':fmt(h.t)}</div></div>`).join('');
   return `<div class="screen scroll">${head('Statistik')}
     <div class="card" style="background:var(--hero);display:flex;flex-direction:column;gap:14px"><b style="font-size:18px">Ringkasan ${MONTHS[+m.slice(5)-1]}</b><div class="grid4">${[['PUZZLE',String(hs.length)],['RATA-RATA WAKTU',avg],['HARI PALING RAJIN',top],['TOTAL SELESAI',String(p.history.length)]].map(x=>`<div style="background:var(--bg);border-radius:16px;padding:14px"><div class="lab">${x[0]}</div><div class="disp" style="font-weight:800;font-size:24px">${x[1]}</div></div>`).join('')}</div></div>
     <b style="font-size:17px">Rekor</b>
@@ -600,31 +623,35 @@ function showWin(){if(S.screen==='win')document.getElementById('overlay').innerH
 
 /* ================= GAME FLOW ================= */
 let flashT;function flash(){const el=document.getElementById('saved');if(!el)return;el.classList.add('on');clearTimeout(flashT);flashT=setTimeout(()=>el.classList.remove('on'),1300);}
-function start(mode,opt){const d=today(),p=P();let pz;S.day=null;
+function start(mode,opt){const p=P();
+  const big=mode==='level'&&(p.level==='custom'||p.level>=12);
+  if(big&&!opt){const ov=document.getElementById('overlay');ov.innerHTML='<div class="win" style="padding:26px 30px"><div class="spin" aria-hidden="true"></div><b style="font-size:18px">Menyiapkan papan…</b><span class="muted" style="font-size:14px">Papan besar butuh beberapa detik supaya solusinya hanya satu.</span></div>';
+    setTimeout(()=>{start(mode,'go');ov.innerHTML='';},40);return;}
+  const d=today();let pz;S.day=null;
   if(mode==='daily'){S.day=opt||d;pz=dailyFor(S.day);}
-  else if(mode==='challenge')pz=makePuzzle(5,Math.random);
+  else if(mode==='challenge')pz=makePuzzle(5,5,Math.random);
   else if(mode==='mystery')pz=makeMystery(p.mlevel,Math.random);
-  else{mode='level';pz=makePuzzle(p.level,Math.random);}
+  else{mode='level';pz=p.level==='custom'?makePuzzle(p.cr,p.cc,Math.random):makePuzzle(p.level,p.level,Math.random);}
   if(S.saved&&S.saved.mode===mode)S.saved=null;
   Object.assign(S,{screen:'play',mode,pz,rects:[],hist:[],marks:{},drag:null,sec:0,hints:0,focus:-1,stage:0,markMode:false,confirm:null,chLeft:180,chCount:0,msg:'',bad:false,result:null,zoom:1,pan:false,reveal:false});
   closeSheet();ac();render();persist();
   if(!p.seenHelp)openSheet('help');}
-function resume(){const g=S.saved;if(!g)return;Object.assign(S,{screen:'play',mode:g.mode,pz:g.pz,day:g.day||null,rects:g.rects||[],marks:g.marks||{},sec:g.sec||0,hints:g.hints||0,hist:[],focus:-1,stage:0,drag:null,confirm:null,markMode:false,msg:'Permainan dilanjutkan dari posisi terakhir.',bad:false,saved:null,zoom:1,pan:false,reveal:false});render();}
+function resume(){const g=S.saved;if(!g)return;normPz(g.pz);Object.assign(S,{screen:'play',mode:g.mode,pz:g.pz,day:g.day||null,rects:g.rects||[],marks:g.marks||{},sec:g.sec||0,hints:g.hints||0,hist:[],focus:-1,stage:0,drag:null,confirm:null,markMode:false,msg:'Permainan dilanjutkan dari posisi terakhir.',bad:false,saved:null,zoom:1,pan:false,reveal:false});render();}
 function goHome(fromPop){if(keepable())S.saved=snap();S.screen='home';S.drag=null;S.confirm=null;persist();if(!fromPop)unguard();render();}
 function commit(rects,extra){let{focus,stage}=S;if(focus>=0&&rects.some(r=>same(r,S.pz.sol[focus]))){focus=-1;stage=0;}
   S.hist=S.hist.concat([S.rects]).slice(-80);Object.assign(S,{rects,drag:null,confirm:null,focus,stage,reveal:false},extra||{});
   if(isSolved(S.pz,S.rects)){onSolved();return;}
-  const full=filledOf()===S.pz.n*S.pz.n;
+  const full=filledOf()===S.pz.r*S.pz.c;
   if(full&&!P().autoCheck){S.reveal=true;S.msg='Papan penuh tapi belum benar. Persegi yang salah sekarang ditandai.';S.bad=true;fx('bad');}
   else if(full&&S.pz.hide&&S.rects.every(r=>check(S.pz,r).ok)){S.msg='Semua persegi terlihat pas, tapi ada angka "?" yang luasnya belum tepat. Coba ubah salah satunya.';S.bad=true;}
   drawBoard();drawPanel();persist();if(S.mode!=='challenge')flash();
   clearTimeout(commit.t);commit.t=setTimeout(()=>{S.newId=null;},300);}
 function record(key,val,lowerBetter){const p=P();const old=p.best[key];const better=old==null||(lowerBetter?val<old:val>old);if(better)p.best[key]=val;p.count[key]=(p.count[key]||0)+1;return better&&old!=null;}
 function onSolved(){const p=P();
-  if(S.mode==='challenge'){fx('win');S.chCount++;Object.assign(S,{pz:makePuzzle(5,Math.random),rects:[],hist:[],marks:{},focus:-1,stage:0,msg:'+1! Puzzle berikutnya sudah siap.',bad:false});drawBoard(true);drawPanel();return;}
-  S.screen='win';const key=keyOf(S.mode,S.pz.n);const newRec=record(key,S.sec,true);
+  if(S.mode==='challenge'){fx('win');S.chCount++;Object.assign(S,{pz:makePuzzle(5,5,Math.random),rects:[],hist:[],marks:{},focus:-1,stage:0,msg:'+1! Puzzle berikutnya sudah siap.',bad:false});drawBoard(true);drawPanel();return;}
+  S.screen='win';const key=keyOf(S.mode,S.pz.r,S.pz.c);const newRec=record(key,S.sec,true);
   if(S.mode==='daily')p.dailyDone[S.day]=true;
-  p.history=[{m:S.mode,n:S.pz.n,t:S.sec,h:S.hints,d:today()}].concat(p.history).slice(0,300);
+  p.history=[{m:S.mode,n:S.pz.n,r:S.pz.r,c:S.pz.c,t:S.sec,h:S.hints,d:today()}].concat(p.history).slice(0,300);
   S.result={kind:S.mode,time:S.sec,hints:S.hints,n:S.pz.n,day:S.day,best:fmt(p.best[key]),newRec};
   S.saved=null;fx('win');persist();
   const b=document.getElementById('board');const motion=p.motion3d&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -671,7 +698,7 @@ window.addEventListener('deviceorientation',e=>{if(S.screen!=='home'||!P().motio
 
 let lastTap=0,lastAct='';
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.disabled)return;
-  const now=Date.now(),a=t.dataset.act,v=t.dataset.v;if(now-lastTap<250&&a===lastAct&&a!=='level'&&a!=='mlevel'&&a!=='theme')return;lastTap=now;lastAct=a;
+  const now=Date.now(),a=t.dataset.act,v=t.dataset.v;if(now-lastTap<250&&a===lastAct&&a!=='level'&&a!=='mlevel'&&a!=='theme'&&a!=='cstep')return;lastTap=now;lastAct=a;
   const p=P();
   switch(a){
     case 'start':start(v);break;
@@ -679,7 +706,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
     case 'home':closeSheet();goHome();break;
     case 'go':S.screen=v;S.confirm=null;render();break;
     case 'homemode':p.homeMode=v;persist();render();break;
-    case 'level':p.level=+v;persist();render();break;
+    case 'level':p.level=v==='custom'?'custom':+v;persist();render();break;
+    case 'cstep':{const[k,d]=v.split(':');p[k]=Math.max(16,Math.min(20,p[k]+(+d)));persist();render();break;}
     case 'mlevel':p.mlevel=+v;persist();render();break;
     case 'themes':openSheet('themes');break;
     case 'help':openSheet('help');break;
@@ -719,7 +747,7 @@ load();
 if(S.saved&&S.saved.mode==='daily'&&!S.saved.day)S.saved=null;
 render();persist();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__S=S;window.__api={makePuzzle,makeMystery,countSolutions,dailyFor,start,isSolved,openSheet};
+window.__S=S;window.__api={partition,withClues,makePuzzle,makeMystery,countSolutions,dailyFor,start,isSolved,openSheet};
 }
 </script>
 </body>
