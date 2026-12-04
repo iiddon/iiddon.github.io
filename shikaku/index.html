@@ -34,7 +34,8 @@
 html,body{margin:0;height:100%;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;transition:background .3s,color .3s;-webkit-tap-highlight-color:transparent}
 #app{overflow:hidden;height:100vh;height:100dvh;padding:max(18px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
-.screen{height:100%;max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:18px;animation:fade .25s ease-out}
+.screen{height:100%;max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.screen.enter{animation:fade .25s ease-out}
 .scroll{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:12px}
 h1,h2,h3,.disp{font-family:'Bricolage Grotesque',Inter,sans-serif;margin:0}
 p{margin:0}
@@ -398,7 +399,9 @@ let toastT;function toast(t){const el=document.getElementById('toast');el.textCo
 const app=document.getElementById('app');
 function render(){applyTheme();
   const m={home:homeHTML,stats:statsHTML,settings:settingsHTML};
+  const kind=S.screen==='win'?'play':S.screen;const changed=kind!==render.last;render.last=kind;
   app.innerHTML=(m[S.screen]||playHTML)();
+  if(changed){const sc=app.querySelector('.screen');if(sc)sc.classList.add('enter');}
   if(S.screen==='play'||S.screen==='win'){bindBoard();drawPanel();drawBoard(true);}
   if(S.screen!=='win')document.getElementById('overlay').innerHTML='';
   if(S.screen==='home')bindTilt();else guard();}
