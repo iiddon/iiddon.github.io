@@ -69,7 +69,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .resume{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;border:2px solid var(--accent);background:var(--surf);flex:none}
 .resume .t{flex:1;min-width:0}.resume b{display:block;font-size:15px}.resume span{font-size:12px}
 .modecard{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;background:var(--surf);border-radius:24px;padding:16px}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:var(--bg);flex:none}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:var(--bg);flex:none}
 .seg button{min-height:46px;border-radius:12px;font-weight:700;font-size:14px;color:var(--muted)}
 .seg button[aria-selected=true]{background:var(--surf);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.16)}
 .mhead{display:flex;flex-direction:column;gap:4px;flex:none}
@@ -91,6 +91,12 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .pv{flex:1;min-height:70px;container-type:size;display:flex;align-items:center;justify-content:center;gap:18px;border-radius:18px;background:var(--bg);padding:12px;overflow:hidden;perspective:700px}
 .pvg{height:min(100cqh,360px,58cqw);max-width:58cqw;width:auto;aspect-ratio:1;display:grid;transform:rotateX(24deg) rotateZ(-6deg);flex:none}
 .pvg div{display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.pvq{position:relative}.pvq>b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-size:min(22cqh,80px);font-weight:800;color:var(--accent);text-shadow:0 4px 0 rgba(0,0,0,.25);transform:translateZ(20px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;flex:none}.chips span{padding:8px 12px;border-radius:999px;background:var(--bg);font-size:13px;font-weight:700;color:var(--soft,var(--text))}
+.picg{display:grid;grid-template-columns:repeat(10,1fr);width:min(200px,52vw);aspect-ratio:1;gap:2px;padding:6px;border-radius:18px;background:var(--bg);flex:none}.picg i{border-radius:3px;display:block}
+.picg.reveal{animation:picin .6s cubic-bezier(.2,1.4,.4,1)}@keyframes picin{from{transform:scale(.6) rotate(-6deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.picg.reveal{animation:none}}
+@media (max-height:720px){.picg{width:min(150px,40vw)}}
 .pvs{display:flex;flex-direction:column;gap:10px;min-width:0;flex:0 1 auto}
 .pvs .lab{white-space:nowrap}
 .pvs .disp{font-weight:800;font-size:24px;white-space:nowrap}
@@ -275,12 +281,14 @@ const THEMES=[
   {id:'mint',name:'Mint',bg:'#EEF8F3',text:'#14332A',fx:'gelembung',r:['#7FD8B5','#FFD27A','#9CC8FF','#FFA8A0','#C8B6FF','#B8E986','#FFC4E1']}];
 const SIZES=[[5,'Mudah'],[7,'Sedang'],[9,'Sulit'],[12,'Ahli'],[15,'Master']];
 const MSIZES=[[5,'Mudah'],[7,'Sedang'],[9,'Sulit']];
-const MODES={daily:'Puzzle Harian',level:'Klasik',challenge:'Tantangan Waktu',mystery:'Misteri'};
-const MODECOL={daily:'#FFD866',challenge:'#FF9E8A',level:'#B9A7FF',mystery:'#C9F27A'};
-const HOMEMODES=[['level','Klasik','Klasik'],['challenge','Tantangan','Waktu'],['mystery','Misteri','Misteri']];
+const MODES={daily:'Puzzle Harian',level:'Klasik',challenge:'Tantangan Waktu',mystery:'Misteri',pic:'Gambar Tersembunyi'};
+const MODECOL={daily:'#FFD866',challenge:'#FF9E8A',level:'#B9A7FF',mystery:'#C9F27A',pic:'#FFB3D1'};
+const HOMEMODES=[['level','Klasik','Klasik'],['challenge','Tantangan','Waktu'],['mystery','Misteri','Misteri'],['pic','Gambar','Gambar']];
+const PAL={".": "#CFE8FF", "O": "#FF9F43", "D": "#2D2A4A", "W": "#FFFFFF", "P": "#FF9EC4", "Q": "#E86FA0", "K": "#3A3550", "Y": "#FFD54A", "G": "#7ED957", "g": "#3FA34D", "R": "#FF6B6B", "N": "#B5793B", "n": "#7A4E2A", "L": "#9FD8FF", "U": "#4D8DFF", "V": "#A77BFF", "S": "#A9A9B8", "C": "#FFE9C7"};
+const PICS=[["Kucing","...........OO....OO..OOO..OOO..OOOOOOOO..ODOOOODO..OOOWWOOO..OOWPPWOO...OOWWOO.....OOOO............."],["Panda","...........KK....KK..KWWWWWWK..WWWWWWWW..WKKWWKKW..WKKWWKKW..WWWKKWWW...WWWWWW.....WWWW............."],["Bebek",".............YYY......YYDYY.....YYYYOO.....YYY.....YYYYYYY...YYYYYYYY...YYYYYY.....O..O............."],["Ikan","......................OOOO...O.OOOOOO.OOODOOOOOOOOOOOOOOOOOO.OOOOOO.OO..OOOO...O...................."],["Kelinci","..W....W....W....W....WP..PW....WWWWWW...WWDWWDWW..WWWPPWWW..WWWWWWWW...WWWWWW.....WWWW............."],["Kodok","...........GG....GG.GWDG..GWDGGGGGGGGGGGGGGGGGGGGGGRRRRRRRRGGGRRRRRRGG.GGGGGGGG...GG..GG............"],["Babi","...........PP....PP..PPPPPPPP..PDPPPPDP..PPPPPPPP..PPQQQQPP..PPQDDQPP..PPQQQQPP...PPPPPP............"],["Beruang","...........NN....NN..NnNNNNnN..NNNNNNNN..NDNNNNDN..NNNCCNNN..NNCDDCNN...NNCCNN.....NNNN............."],["Anak Ayam",".............YYYY.....YYYYYY....YDYYDY....YYOOYY....YYYYYY...YYYYYYYY..YYYYYYYY....O..O............."],["Gurita",".............VVVV.....VVVVVV...VVWVVWVV..VVDVVDVV..VVVVVVVV..VVVVVVVV..V.V.V.V...V.V.V.V.V.........."],["Kepiting","...........RR....RR.R.R....R.R.R.RRRR.R....RDDR.....RRRRRR...RRRRRRRR.R.RRRRRR.R..R.RR.R............"],["Penguin",".............KKKK.....KKKKKK....KDWWDK....KWOOWK...KKWWWWKK..KKWWWWKK...KWWWWK.....O..O............."],["Kupu-kupu","...........VV....VV.VVVV..VVVVVPPVDDVPPVVVVVDDVVVV.VVVDDVVV..PPVDDVPP..PPV..VPP....................."],["Siput","........................NNN......NnnNN.....NnNnN.....NNnNN.D..YYYYYYYD.YYYYYYYY....................."],["Lebah",".............LL.LL.....LLLLL....YYKKYY...YYKKYYKD..KKYYKKYD..YYKKYYKD...KKYYKK......................"],["Es Krim","....PP.......PPPP.....PPPPPP....PPRPPP....YYYYYY.....YNYY......YYNY.......YY........YY.........Y...."],["Semangka","....................GGGGGGGGGGGWWWWWWWWGGRRRRRRRRG.GRRDRRDG...GRRRRG.....GRRG.......GG.............."],["Apel",".....N........NGG.....RRRNRR...RRRRRRRR..RRWRRRRR..RRRRRRRR..RRRRRRRR...RRRRRR.....RR.RR............"],["Kue","....R.........Y.........W......PPPPPPPP..WWWWWWWW..NNNNNNNN..PPPPPPPP..NNNNNNNN....................."],["Pisang","........N........YY.......YY.......YYY......YYY....Y.YYYY....YYYYYY.....YYYY........................"],["Donat","............PPPPPP...PPRPPYPP..PPNNNNPP..PYN..NPR..PPN..NPP..PRNNNNPP..PPPPYPPP...PPPPPP............"],["Jeruk","..............gG.......OOOO.....OOOOOO...OOWOOOOO..OOOOOOOO..OOOOOOOO...OOOOOO.....OOOO............."],["Pizza","...........NNNNNNNN..YYRYYYRY...YYYYYY....YRYYRY.....YYYY......YYRY.......YY........Y..............."],["Stroberi",".............gGGg.....RRGGRR...RRYRRYRR..RRRRRRRR..RYRRRYRR...RRRRRR.....RYRR.......RR.............."],["Cupcake","..............R........PPPP.....PPPPPP...PPPPPPPP..NCNCNCNC...NCNCNC....NCNCNC.....NNNN............."],["Telur",".......................WWWW.....WWWWWW...WWYYYWWW..WWYYYYWW..WWYYYWWW...WWWWWW......................"],["Ceri",".....g........gg.......g..g.....g....g...RR...RR..RRRR.RRRR.RWRR.RWRR.RRRR.RRRR..RR...RR............"],["Wortel","......gg.......gGg.......OO.......OOO......OOO.......OO.......OOO.......OO.......O.................."],["Jamur",".............RRRR.....RWRRWR...RRRRRRRR..RWRRRRWR....CCCC......CCCC......CCCC......................."],["Rumah","..............RR.......RRRR.....RRRRRR...RRRRRRRR...WWWWWW....WLWWNW....WWWWNW..GGGGGGGGGGGGGGGGGGGG"],["Roket","....R........RWR.......WWW.......WLW.......WWW......RWWWR....RRWWWRR.....OYO........O..............."],["Payung",".............RRRR.....RRYYRR...RRYYYYRR.RRRRRRRRRR....N.........N.........N........NN..............."],["Hati","...........RR...RR..RRRR.RRRR.RRWRRRRRR.RRRRRRRRR..RRRRRRR....RRRRR......RRR........R..............."],["Bintang","....Y.........Y........YYY....YYYYYYYYY..YYYYYYY....YYYYY.....YY.YY....YY...YY...Y.....Y............"],["Mobil",".......................RRRR.....RLLRLR...RRRRRRRR.RRRRRRRRRRRRRRRRRRRR..DD..DD....DD..DD............"],["Pohon",".............gGGg.....GGGGGG...GGGgGGGG..GGGGGGgG...GGGGGG......NN........NN.......NNNN............."],["Matahari","....Y......Y..Y..Y....YYYYY.....YOOOY...YYYOOOYYY...YOOOY.....YYYYY....Y..Y..Y......Y..............."],["Bulan",".............YYY......YY.......YY....Y...YY........YY...Y.....YY.........YYY..Y....................."],["Balon",".............RRR......RRWRR.....RRRRR.....RRRRR......RRR........R.........D..........D........D....."],["Perahu","..............R.........RR........RRR.......RRRR......N......NNNNNNNN...NNNNNN..UUUUUUUUUUUUUUUUUUUU"],["Jam",".............DDDD.....DWWWWD...DWWDWWWD..DWWDWWWD..DWWDDDWD..DWWWWWWD...DWWWWD.....DDDD............."],["Mahkota","...........Y..Y..Y...YY.YY.YY..YYYYYYYY..YRYYUYRY..YYYYYYYY..YYYYYYYY..............................."],["Kado",".............R..R.......RR.....UUURRUUU..UUURRUUU..RRRRRRRR..UUURRUUU..UUURRUUU..UUURRUUU..........."],["Petir","......YY.......YY.......YY.......YYYYY.......YY.......YY.......YY.......YY........Y................."],["Lampu",".............YYYY.....YYYYYY....YYWYYY....YYYYYY.....YYYY.......SS........SS........DD.............."],["Anjing","...........nN....Nn..nNNNNNNn..nNNNNNNn...NDNNDN....NNCCNN....NCDDCN.....CRRC.......RR.............."],["Rubah","...........O......O..OO....OO..OOOOOOOO..ODOOOODO...OOWWOO....OWWWWO.....WDDW.......WW.............."],["Gajah","............SSSSSS...SSSSSSSS.SSSDSSDSSSSSSSSSSSSS.SSSSSSSS....SSSS......SS........SS.........S....."],["Paus","............L.L........L.......UUUUUU...UUUUUUUU.UUDUUUUUUUUUUUUUUUUUU.LLLLLLUU...LLLLL............."],["Ular","................GGG......GDGGR.....GGG.....GGGG.....GG........GGGGGG.........GG..GGGGGGGG..........."],["Burung Hantu","...........N......N..NNNNNNNN..NWWNNWWN..NWDNNWDN..NNNOONNN..NCCNNCCN..NCCCCCCN...NNNNNN.....O..O..."],["Sapi","...........WW....WW..WKWWWWKW..WKKWWWWW..WDWWWWDW..WWWWWWWW..WPPPPPPW..WPDPPDPW...PPPPPP............"],["Kura-kura",".......................gGgG.....gGgGgG...gGgGgGgGG.GgGgGgGGD..G....GG...G....G......................"],["Dinosaurus","......GGG......GDGGG.....GGGGG.....GGG...G..GGGG...GGGGGGGG...GGGGGGG....GGGGG.....G..G......GG.GG.."],["Burger",".............NNNN.....NNCNNN...NNNNNCNN..GGGGGGGG..nnnnnnnn..YYYYYYYY..NNNNNNNN...NNNNNN............"],["Nanas","...g.g........gG.......gGgG......YYYY.....YNYYNY....YYNNYY....YNYYNY....YYNNYY.....YYYY............."],["Anggur",".....g........gg......VVVVV.....VVVVV......VVVV......VVV........VV........V........................."],["Lolipop",".............RRRR.....RWWRRR....RRWWRR....RRRWWR.....RRRR........W.........W.........W.........W...."],["Sushi",".................................OOOO.....OWOOWO...WWWWWWWW..WWWWWWWW..DDDDDDDD....................."],["Kentang Goreng","............Y.Y.Y.....YYYYYY...YYYYYYY...RRRRRRRR..RRWWRRRR..RRWWRRRR...RRRRRR....RRRRRR............"],["Roti","............NNNNNN...NCCCCCCN..NCCCCCCN..NCCCCCCN...NCCCCN....NCCCCN....NCCCCN....NNNNNN............"],["Bus","...........YYYYYYYY..YLLYLLYY..YLLYLLYY..YYYYYYYY..YYYYYYYY..DDYYYYDD...DD..DD......................"],["Kereta","...............D........DD.....RRRRRRR...RLLRRRRR..RRRRRRRR..RRRRRRRR...DD.DD.D.SSSSSSSSSS.........."],["Truk",".....................UUUUU.....UUUUURR...UUUUURLR..UUUUURRR..UUUUURRR...DD...DD....................."],["Helikopter","...........DDDDDDD......D........RRRR.....RLLRRRRR..RLLRRR.....RRRR......D..D.....DDDDDD............"],["Sepeda","...........................D....RRRRRR....R...R....DDD.DDD..D...DD..D.D...DD..D..DDD..DDD..........."],["Pelangi","............RRRRRR...ROOOOOOR.ROYYYYYYORROYGGGGYORROYG..GYORROYG..GYOR..........WW......WWWWW....WWW"],["Gunung","..............W........WWW......SSWSS.....SSSSS.S..SSSSSSSSS.SSSSSSSSSSSSSSSSSSSGGGGGGGGGGGGGGGGGGGG"],["Kaktus","....G........GGG.......GGG.G...G.GGG.G...G.GGGGG...GGGGG.......GGG......NNNNN.....NNNNN......NNN...."],["Bunga",".............PPP......PPYPP.....PYYYP.....PPYPP......PPP........g.gg.....ggg........g.........g....."],["Awan","........................WWW......WWWWW...WWWWWWWW.WWWWWWWWWWWWWWWWWWWW.WWWWWWWW....................."],["Manusia Salju","..............KKK......KKKKK......WWW......WDWDW.....WWOWW....WWWWWWW...WWDWWWW...WWDWWWW....WWWWW.."],["Api","....R........RR........RRR.R....RRORRR....ROOORR...RROYOORR..ROYYYOR...ROYYYOR....ROOOR............."],["Daun",".................gg......GGGg.....GGgGG....GGgGG....GGgGG.....GgGG.....gGG......g..................."],["Tetes Air","....U.........U........UUU.......ULU......UULUU.....UUUUU.....UUUUU......UUU........................"],["Robot","....R.........S.......SSSSSS....SUSSUS....SSSSSS....SDDDDS...SSSSSSSS..SSYSSYSS...SSSSSS....S....S.."],["Hantu",".............WWWW.....WWWWWW...WWDWWDWW..WWDWWDWW..WWWWWWWW..WWWDDWWW..WWWWWWWW..WW.WW.WW..........."],["Alien","...........G......G...G....G....GGGGGG...GGGGGGGG..GDDGGDDG..GGGGGGGG...GGDDGG.....GGGG............."],["Senyum",".............YYYY.....YYYYYY...YYDYYDYY..YYYYYYYY..YDYYYYDY..YYDDDDYY...YYYYYY.....YYYY............."],["Labu",".....g........g.......OOOOOO...OOOOOOOO..ODOOOODO..OOODOOOO..ODOOOODO..OODDDDOO...OOOOOO............"],["Kaos","...........UU....UU.UUUUUUUUUUUUUUWWUUUU.UUUUUUUU...UUUUUU....UUUUUU....UUUUUU....UUUUUU............"],["Buku","...........RRRRRRR...RWWWWWRS..RRRRRRRS..RRRRRRRS..RRYYYRRS..RRRRRRRS..RRRRRRRS...SSSSSSS..........."],["Kunci","...........YYYY.....YY..YY....Y....YYYYYYY..YY.Y.Y.YYYY..Y.........................................."],["Mug",".............S.S........S.S....WWWWWW....WnnnnWWW..WWWWWW.W..WWWWWW.W..WWWWWWWW...WWWW.............."],["Bola",".............WWWW.....WDDWWW...WWDDWWDW..WWWWWDDW..DDWWWWWW..DDWWDDWW...WWWDDW.....WWWW............."]];
 const RULE_EX={n:4,clues:[[0,0,4],[0,3,2],[2,3,6],[3,0,4]],sol:[[0,0,1,1],[0,2,0,3],[1,2,3,3],[2,0,3,1]]};
 const KEY='shikaku-v1';
-const DEF=()=>({best:{},count:{},history:[],dailyDone:{},theme:'malam',sound:true,haptic:true,motion3d:true,autoCheck:true,cb:false,homeMode:'level',level:7,mlevel:7,cr:16,cc:16,chr:5,chc:5,cmin:3,seenHelp:false});
+const DEF=()=>({best:{},count:{},history:[],dailyDone:{},theme:'malam',sound:true,haptic:true,motion3d:true,autoCheck:true,cb:false,homeMode:'level',level:7,mlevel:7,cr:16,cc:16,chr:5,chc:5,cmin:3,seenHelp:false,picSeen:[],picQueue:[]});
 const MONTHS=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const sv=(w,p,x='')=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${x}>${p}</svg>`;
 const I={
@@ -364,12 +372,29 @@ function normPz(pz){if(pz&&!pz.r){pz.r=pz.c=pz.n;}return pz;}
 function makeMystery(n,rand){const pz=makePuzzle(n,n,rand);pz.hide=pz.clues.map(()=>0);const order=shuffle(pz.clues.map((_,i)=>i),rand);let hidden=0;const cap=Math.ceil(pz.clues.length*0.35);
   for(const i of order){if(hidden>=cap)break;pz.hide[i]=1;if(countSolutions(pz,2,6000)===1)hidden++;else pz.hide[i]=0;}
   return pz;}
+function picParts(rows,rand){const R=10,C=10,used=Array.from({length:R},()=>Array(C).fill(0)),parts=[];
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(used[r][c])continue;const ch=rows[r][c];let wmax=0;while(c+wmax<C&&!used[r][c+wmax]&&rows[r][c+wmax]===ch&&wmax<5)wmax++;
+    const opts=[];for(let w=1;w<=wmax;w++){let h=0;while(r+h<R&&h<5){let ok=true;for(let k=0;k<w;k++)if(used[r+h][c+k]||rows[r+h][c+k]!==ch){ok=false;break;}if(!ok)break;h++;}for(let hh=1;hh<=h;hh++)if(w*hh<=12)opts.push([w,hh]);}
+    opts.sort((a,b)=>b[0]*b[1]-a[0]*a[1]);const top=opts.slice(0,Math.min(3,opts.length));const[w,h]=top[Math.floor(rand()*top.length)];
+    for(let i=0;i<h;i++)for(let k=0;k<w;k++)used[r+i][c+k]=1;parts.push([r,c,r+h-1,c+w-1]);}
+  return parts;}
+const picRows=name=>{const e=PICS.find(x=>x[0]===name)||PICS[0];return Array.from({length:10},(_,i)=>e[1].slice(i*10,i*10+10));};
+function makePic(name,rand){const rows=picRows(name);let pz=null;
+  for(let t=0;t<80&&!pz;t++){const parts=picParts(rows,rand);for(let k=0;k<4;k++){const q=smartClues(10,10,parts,rand);if(countSolutions(q,2,30000)===1){pz=q;break;}}}
+  if(!pz)pz=smartClues(10,10,picParts(rows,rand),rand);
+  pz.pic=name;pz.pcol=pz.sol.map(q=>PAL[rows[q[0]][q[1]]]);return pz;}
+function nextPic(){const p=P();const all=PICS.map(x=>x[0]);p.picQueue=(p.picQueue||[]).filter(n=>all.includes(n));
+  if(!p.picQueue.length){const seen=new Set(p.picSeen||[]);let fresh=all.filter(n=>!seen.has(n));if(!fresh.length)fresh=all;const last=p.history.find(h=>h.m==='pic');p.picQueue=shuffle(fresh,Math.random);
+    if(last&&p.picQueue.length>1&&p.picQueue[0]===last.p)p.picQueue.push(p.picQueue.shift());}
+  return p.picQueue.shift();}
+const isDark=hex=>{const n=parseInt(hex.slice(1),16);return((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000<110;};
+function picGrid(name,cls){const rows=picRows(name);return `<div class="${cls||'picg'}" aria-hidden="true">${rows.join('').split('').map(ch=>`<i style="background:${PAL[ch]}"></i>`).join('')}</div>`;}
 const DCACHE={};const dailyFor=d=>DCACHE[d]||(DCACHE[d]=makePuzzle(7,7,rng(hash('daily-'+d))));
 
 /* ================= STATE ================= */
 const S={screen:'home',mode:'daily',day:null,pz:RULE_EX,rects:[],hist:[],marks:{},drag:null,sec:0,hints:0,focus:-1,stage:0,markMode:false,confirm:null,chLeft:180,chCount:0,msg:'',bad:false,result:null,saved:null,prof:DEF(),newId:null,zoom:1,pan:false,reveal:false};
 function migrate(o){const p=Object.assign(DEF(),{});o=o||{};
-  ['best','history','dailyDone','theme','sound','haptic','motion3d','autoCheck','cb','count','homeMode','level','mlevel','cr','cc','chr','chc','cmin','seenHelp'].forEach(k=>{if(o[k]!==undefined)p[k]=o[k];});
+  ['best','history','dailyDone','theme','sound','haptic','motion3d','autoCheck','cb','count','homeMode','level','mlevel','cr','cc','chr','chc','cmin','seenHelp','picSeen','picQueue'].forEach(k=>{if(o[k]!==undefined)p[k]=o[k];});
   if(o.lastDaily)p.dailyDone[o.lastDaily]=true;
   if(p.best.challenge!=null){p.best.ch5x5t3=Math.max(p.best.ch5x5t3||0,p.best.challenge);delete p.best.challenge;}if(p.count.challenge){p.count.ch5x5t3=(p.count.ch5x5t3||0)+p.count.challenge;delete p.count.challenge;}
   if(!THEMES.some(t=>t.id===p.theme))p.theme='malam';
@@ -377,7 +402,7 @@ function migrate(o){const p=Object.assign(DEF(),{});o=o||{};
   p.history=(p.history||[]).filter(h=>MODES[h.m]).slice(0,300);
   if(!o.count){p.history.forEach(h=>{const k=keyOf(h.m,h.r||h.n,h.c||h.n,h.m==='challenge'?Math.round((h.t||180)/60):0);p.count[k]=(p.count[k]||0)+1;});}
   return p;}
-function keyOf(mode,R,C,m){C=C||R;return mode==='daily'?'daily':mode==='challenge'?'ch'+R+'x'+C+'t'+(m||3):mode==='mystery'?'m'+R:R===C&&R<=15?String(R):R+'x'+C;}
+function keyOf(mode,R,C,m){C=C||R;return mode==='daily'?'daily':mode==='challenge'?'ch'+R+'x'+C+'t'+(m||3):mode==='mystery'?'m'+R:mode==='pic'?'pic':R===C&&R<=15?String(R):R+'x'+C;}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');S.prof=migrate(d&&d.prof);const g=d&&d.game;S.saved=g&&MODES[g.mode]&&!g.pz.mask?g:null;if(S.saved)normPz(S.saved.pz);}catch(_){S.prof=migrate(null);}}
 function snap(){return{mode:S.mode,pz:S.pz,rects:S.rects,marks:S.marks,sec:S.sec,hints:S.hints,day:S.day};}
 const keepable=()=>S.screen==='play'&&S.mode!=='challenge'&&S.rects.length;
@@ -436,6 +461,10 @@ function homeHTML(){const p=P(),d=today(),dd=dailyFor(d),done=!!p.dailyDone[d],C
   if(hm==='mystery'){body=`<div class="mhead"><b>Misteri</b><span class="muted">Sebagian angka disembunyikan jadi "?". Tebak sendiri luasnya.</span></div>${pills(MSIZES,'mlevel',p.mlevel)}`;
     pv=previewCells(p.mlevel,'mystery')+`<div class="pvs"><div><div class="lab">REKOR ${p.mlevel}×${p.mlevel}</div><div class="disp">${rec('m'+p.mlevel)}</div></div><div><div class="lab">SELESAI</div><div class="disp">${cnt('m'+p.mlevel)}</div></div></div>`;
     go=`<button class="go" style="background:#C9F27A" data-act="start" data-v="mystery">Main Misteri ${p.mlevel} × ${p.mlevel}</button>`;}
+  if(hm==='pic'){const found=(p.picSeen||[]).length;
+    body=`<div class="mhead"><b>Gambar Tersembunyi</b><span class="muted">Gambarnya dipilih acak dan baru terlihat setelah papan selesai.</span></div><div class="chips"><span>${PICS.length} gambar</span><span>Papan 10 × 10</span><span>Tanpa ulang</span></div>`;
+    pv=`<div class="pvg pvq" style="aspect-ratio:1;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(10,minmax(0,1fr));gap:2px">${Array.from({length:100},(_,i)=>`<div style="border-radius:2px;background:var(--cell)"></div>`).join('')}<b>?</b></div><div class="pvs"><div><div class="lab">DITEMUKAN</div><div class="disp">${found}/${PICS.length}</div></div><div><div class="lab">REKOR</div><div class="disp">${rec('pic')}</div></div></div>`;
+    go=`<button class="go" style="background:#FFB3D1" data-act="start" data-v="pic">Main gambar acak</button>`;}
   return `<div class="screen home">
   <div class="top"><div class="logo" aria-hidden="true"><i></i><i></i><i></i></div><span class="brand">Shikaku</span>
     <button class="icon-btn" data-act="help" aria-label="Cara main">${I.help}</button>
@@ -511,14 +540,15 @@ function drawBoard(full){const b=document.getElementById('board');if(!b)return;i
   const show=checkOn();
   S.rects.forEach(x=>{const f=check(pz,x);let st;
     if(!show)st=`background:color-mix(in srgb,var(--accent) 55%,var(--surf2));box-shadow:0 4px 0 color-mix(in srgb,var(--accent) 40%,#000)`;
-    else if(f.ok){const col=C[f.idx%7];st=`--z:${zOf(x)}px;background:${col};${P().cb?`background-image:${PATS[f.idx%7]};`:''}box-shadow:0 4px 0 ${shade(col,-0.32)},0 10px 18px rgba(0,0,0,.2)`;}
+    else if(f.ok){const col=pz.pcol?pz.pcol[f.idx]:C[f.idx%7];st=`--z:${zOf(x)}px;background:${col};${P().cb&&!pz.pcol?`background-image:${PATS[f.idx%7]};`:''}box-shadow:0 4px 0 ${shade(col,-0.32)},0 10px 18px rgba(0,0,0,.2)`;}
     else st='background:rgba(255,138,138,.16);border:2.5px dashed #FF6B6B';
     h+=`<div class="ov${show&&f.ok?' ok':''}${x.id===S.newId?' pop':''}" style="${box(x)}${st}"></div>`;});
   Object.keys(S.marks).forEach(k=>{const a=k.split('-').map(Number);if(S.rects.some(x=>inR(x,a[0],a[1])))return;const d=Math.max(6,g.cell*0.16);h+=`<div class="ov" style="left:${a[1]*g.step+g.cell/2-d/2}px;top:${a[0]*g.step+g.cell/2-d/2}px;width:${d}px;height:${d}px;border-radius:50%;background:var(--muted)"></div>`;});
   if(S.drag){const x=norm(S.drag);h+=`<div class="ov" style="${box(x)}border:3px solid var(--accent);background:rgba(127,127,127,.12)"><span class="dragtag" style="${x.r1===0?'top:auto;bottom:-34px':''}">${x.c2-x.c1+1} × ${x.r2-x.r1+1} = ${area(x)}</span></div>`;}
   const fs=Math.round(g.cell*0.42);
   pz.clues.forEach((k,i)=>{const cov=S.rects.find(x=>inR(x,k[0],k[1]));const foc=S.focus===i&&S.stage>=1;
-    h+=`<div class="lbl${cov?' cov':''}${foc?' pulse':''}" style="--z:${cov?zOf(cov):0}px;left:${k[1]*g.step}px;top:${k[0]*g.step}px;width:${g.cell}px;height:${g.cell}px;font-size:${fs}px;border-radius:${g.rad}px;${foc?'border:3px solid var(--accent)':''}">${pz.hide&&pz.hide[i]?'?':k[2]}</div>`;});
+    const lc=cov&&pz.pcol&&checkOn()&&check(pz,cov).ok&&isDark(pz.pcol[i])?'color:#fff;':'';
+    h+=`<div class="lbl${cov?' cov':''}${foc?' pulse':''}" style="${lc}--z:${cov?zOf(cov):0}px;left:${k[1]*g.step}px;top:${k[0]*g.step}px;width:${g.cell}px;height:${g.cell}px;font-size:${fs}px;border-radius:${g.rad}px;${foc?'border:3px solid var(--accent)':''}">${pz.hide&&pz.hide[i]?'?':k[2]}</div>`;});
   document.getElementById('layer').innerHTML=h;}
 function check(pz,x){const cl=[];pz.clues.forEach((k,i)=>{if(inR(x,k[0],k[1]))cl.push(i);});const a=area(x);
   if(!cl.length)return{ok:false,why:'Persegi ini belum memuat angka.'};
@@ -530,8 +560,8 @@ const isSolved=(pz,rects)=>{if(rects.reduce((t,x)=>t+area(x),0)!==pz.r*pz.c||!re
   if(pz.hide)return rects.every(r=>{const i=pz.clues.findIndex(k=>inR(r,k[0],k[1]));return same(r,pz.sol[i]);});return true;};
 
 function drawPanel(){if(!document.getElementById('tVal'))return;const pz=S.pz,C=cols(),show=checkOn();
-  document.getElementById('mTitle').textContent=MODES[S.mode];
-  document.getElementById('mSub').textContent=S.mode==='challenge'?`${pz.r} × ${pz.c} · selesai: ${S.chCount} puzzle`:S.mode==='daily'&&S.day!==today()?`Puzzle ${niceDate(S.day)}`:`${pz.r} × ${pz.c}`+(P().autoCheck?'':' · cek otomatis mati');
+  document.getElementById('mTitle').textContent=S.mode==='pic'?'???':MODES[S.mode];
+  document.getElementById('mSub').textContent=S.mode==='pic'?'Gambar Tersembunyi · 10 × 10':S.mode==='challenge'?`${pz.r} × ${pz.c} · selesai: ${S.chCount} puzzle`:S.mode==='daily'&&S.day!==today()?`Puzzle ${niceDate(S.day)}`:`${pz.r} × ${pz.c}`+(P().autoCheck?'':' · cek otomatis mati');
   drawTimer();
   const ok={};if(show)S.rects.forEach(x=>{const f=check(pz,x);if(f.ok)ok[f.idx]=1;});
   const filled=filledOf(),tot=pz.r*pz.c;
@@ -539,7 +569,7 @@ function drawPanel(){if(!document.getElementById('tVal'))return;const pz=S.pz,C=
   document.getElementById('pBar').style.width=(filled/tot*100)+'%';
   document.getElementById('pDoneL').textContent=show?'Angka selesai':'Angka';
   document.getElementById('pDone').textContent=show?`${Object.keys(ok).length} / ${pz.clues.length}`:`${pz.clues.length}`;
-  document.getElementById('dots').innerHTML=pz.clues.map((k,i)=>`<div class="dot" style="${ok[i]?`background:${C[i%7]};border-color:${C[i%7]};color:#1A1833`:''}">${pz.hide&&pz.hide[i]?'?':k[2]}</div>`).join('');
+  document.getElementById('dots').innerHTML=pz.clues.map((k,i)=>`<div class="dot" style="${ok[i]?(c=>`background:${c};border-color:${c};color:${isDark(c)?'#fff':'#1A1833'}`)(pz.pcol?pz.pcol[i]:C[i%7]):''}">${pz.hide&&pz.hide[i]?'?':k[2]}</div>`).join('');
   document.getElementById('hintLbl').textContent=S.focus>=0&&S.stage===1?'Lihat bentuk':S.focus>=0&&S.stage===2?'Pasang':'Petunjuk';
   document.getElementById('markBtn').setAttribute('aria-pressed',S.markMode);
   const zb=document.getElementById('zoomBtn');zb.setAttribute('aria-label',S.zoom>1?'Perkecil papan':'Perbesar papan');zb.style.background=S.zoom>1?'var(--accent)':'';zb.style.color=S.zoom>1?'#1A1833':'';
@@ -547,7 +577,7 @@ function drawPanel(){if(!document.getElementById('tVal'))return;const pz=S.pz,C=
   const box=document.getElementById('msgBox');
   if(S.confirm==='reset'){box.innerHTML=`<div class="confirm"><span>Hapus semua kotak di papan ini?</span><button class="btn" data-act="cancel">Batal</button><button class="btn danger" data-act="doreset">Hapus</button></div>`;return;}
   let msg=S.msg;
-  if(!msg)msg=S.mode==='mystery'?'Angka "?" bisa berapa saja. Gunakan angka lain untuk menebak luasnya.':'Seret untuk menggambar. Tekan lama sebuah kotak untuk menandainya.';
+  if(!msg)msg=S.mode==='pic'?'Setiap persegi yang benar membuka sebagian gambar. Kira-kira gambar apa ya?':S.mode==='mystery'?'Angka "?" bisa berapa saja. Gunakan angka lain untuk menebak luasnya.':'Seret untuk menggambar. Tekan lama sebuah kotak untuk menandainya.';
   box.innerHTML=`<div class="card msg${S.bad?' bad':''}"><i></i><span class="soft">${esc(msg)}</span></div>`;}
 function drawTimer(){const l=document.getElementById('tLab'),v=document.getElementById('tVal');if(!v)return;let lab='WAKTU',val=fmt(S.sec),col='';
   if(S.mode==='challenge'){lab='SISA WAKTU';val=fmt(S.chLeft);col=S.chLeft<=30?'var(--coral)':'';}
@@ -556,10 +586,10 @@ function drawTimer(){const l=document.getElementById('tLab'),v=document.getEleme
 /* ---------- stats & settings ---------- */
 function statsHTML(){const p=P();
   const custom=Object.keys(p.best).filter(k=>/^\d+x\d+$/.test(k)).sort().map(k=>['Custom '+k.replace('x',' × '),k]);
-  const recs=[['Puzzle Harian','daily'],...SIZES.map(s=>['Klasik '+s[0]+' × '+s[0],String(s[0])]),...custom,...Object.keys(p.best).filter(k=>/^ch\d+x\d+t\d+$/.test(k)).sort().map(k=>{const m=k.match(/^ch(\d+)x(\d+)t(\d+)$/);return ['Tantangan '+m[1]+'×'+m[2]+' · '+m[3]+' mnt',k];}),...MSIZES.map(s=>['Misteri '+s[0]+' × '+s[0],'m'+s[0]])];
+  const recs=[['Puzzle Harian','daily'],...SIZES.map(s=>['Klasik '+s[0]+' × '+s[0],String(s[0])]),...custom,...Object.keys(p.best).filter(k=>/^ch\d+x\d+t\d+$/.test(k)).sort().map(k=>{const m=k.match(/^ch(\d+)x(\d+)t(\d+)$/);return ['Tantangan '+m[1]+'×'+m[2]+' · '+m[3]+' mnt',k];}),...MSIZES.map(s=>['Misteri '+s[0]+' × '+s[0],'m'+s[0]]),['Gambar Tersembunyi','pic']];
   const m=today().slice(0,7);const hs=p.history.filter(h=>h.d&&h.d.slice(0,7)===m);const timed=hs.filter(h=>h.m!=='challenge');const avg=timed.length?fmt(timed.reduce((t,h)=>t+h.t,0)/timed.length):'—';
   const wd=[0,0,0,0,0,0,0];hs.forEach(h=>wd[parseD(h.d).getDay()]++);const days=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];const top=hs.length?days[wd.indexOf(Math.max(...wd))]:'—';
-  const rows=p.history.slice(0,20).map(h=>`<div class="hist-row"><div class="sq" style="background:${MODECOL[h.m]}"></div><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">${MODES[h.m]}${' · '+(h.r||h.n)+' × '+(h.c||h.n)}${h.m==='challenge'?' · '+Math.round((h.t||180)/60)+' mnt':''}</div><div class="muted" style="font-size:13px">${niceDate(h.d)}${h.m==='challenge'?'':' · '+h.h+' petunjuk'}</div></div><div style="font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap">${h.m==='challenge'?h.h+' puzzle':fmt(h.t)}</div></div>`).join('');
+  const rows=p.history.slice(0,20).map(h=>`<div class="hist-row"><div class="sq" style="background:${MODECOL[h.m]}"></div><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">${MODES[h.m]}${h.p?' · '+esc(h.p):''}${' · '+(h.r||h.n)+' × '+(h.c||h.n)}${h.m==='challenge'?' · '+Math.round((h.t||180)/60)+' mnt':''}</div><div class="muted" style="font-size:13px">${niceDate(h.d)}${h.m==='challenge'?'':' · '+h.h+' petunjuk'}</div></div><div style="font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap">${h.m==='challenge'?h.h+' puzzle':fmt(h.t)}</div></div>`).join('');
   return `<div class="screen scroll">${head('Statistik')}
     <div class="card" style="background:var(--hero);display:flex;flex-direction:column;gap:14px"><b style="font-size:18px">Ringkasan ${MONTHS[+m.slice(5)-1]}</b><div class="grid4">${[['PUZZLE',String(hs.length)],['RATA-RATA WAKTU',avg],['HARI PALING RAJIN',top],['TOTAL SELESAI',String(p.history.length)]].map(x=>`<div style="background:var(--bg);border-radius:16px;padding:14px"><div class="lab">${x[0]}</div><div class="disp" style="font-weight:800;font-size:24px">${x[1]}</div></div>`).join('')}</div></div>
     <b style="font-size:17px">Rekor</b>
@@ -600,6 +630,7 @@ function helpSheet(){const C=cols(),ex=RULE_EX,s=26,g=4;let svg='';
     <div><b>Petunjuk</b>ketuk 1× untuk menyorot angka, 2× untuk melihat bentuk, 3× untuk memasangnya.</div>
     <div><b>Tantangan Waktu</b>selesaikan puzzle sebanyak mungkin sebelum waktu habis. Ukuran papan dan waktu bisa diatur.</div>
     <div><b>Misteri</b>angka "?" bisa berapa saja. Tebak luasnya dari angka lain.</div>
+    <div><b>Gambar Tersembunyi</b>setiap persegi yang benar membuka sebagian gambar acak. Selesaikan papan untuk melihat gambarnya.</div>
   </div></div>`;}
 function exitSheet(){const ch=S.mode==='challenge';return `<div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="exTitle"><div class="exitbox"><h2 id="exTitle" style="font-weight:800;font-size:24px">Keluar dari permainan?</h2>
   <p class="soft">${ch?'Tantangan Waktu akan berakhir dan hasilnya tidak disimpan.':'Progresmu disimpan otomatis, jadi kamu bisa melanjutkannya dari Beranda.'}</p>
@@ -623,7 +654,8 @@ function winHTML(){const r=S.result||{kind:'level'};
   if(r.kind==='daily'){sub=r.day===today()?'Puzzle hari ini selesai. Sampai jumpa besok!':`Puzzle ${niceDate(r.day)} selesai.`;prim='Main Klasik';v='level';}
   if(r.kind==='challenge'){title='Waktu habis!';sub=`Kamu menyelesaikan ${r.count} puzzle dalam ${r.min||3} menit.`;stats=[['PUZZLE',String(r.count)],['REKOR',r.best]];prim='Coba lagi';bg='#FF9E8A';}
   if(r.kind==='mystery'){title='Misteri terpecahkan!';prim='Misteri lain';bg='#C9F27A';}
-  return `${fxPieces(theme().fx)}<div class="win" role="dialog" aria-modal="true" aria-labelledby="wTitle"><div class="badge" style="background:${bg}">${I.check}</div><h2 id="wTitle">${title}</h2><p class="soft" style="font-size:16px;line-height:1.5">${sub}</p>
+  if(r.kind==='pic'){title=esc(r.pic||'')+'!';sub='Ternyata gambarnya…';stats=[['WAKTU',fmt(r.time)],['PETUNJUK',String(r.hints)],['DITEMUKAN',P().picSeen.length+'/'+PICS.length]];prim='Gambar acak lain';bg='#FFB3D1';}
+  return `${fxPieces(theme().fx)}<div class="win" role="dialog" aria-modal="true" aria-labelledby="wTitle">${r.kind==='pic'&&r.pic?`<p class="soft" style="font-size:16px">${sub}</p>${picGrid(r.pic,'picg reveal')}<h2 id="wTitle">${title}</h2>`:`<div class="badge" style="background:${bg}">${I.check}</div><h2 id="wTitle">${title}</h2><p class="soft" style="font-size:16px;line-height:1.5">${sub}</p>`}
     ${r.newRec?'<span class="newrec">Rekor baru!</span>':''}
     <div class="win-stats">${stats.map(s=>`<div><div class="lab">${s[0]}</div><div class="disp">${s[1]}</div></div>`).join('')}</div>
     <div class="win-btns"><button class="btn" style="background:var(--bg)" data-act="home">Ke Beranda</button><button class="btn primary" data-act="start" data-v="${v}">${prim}</button></div></div>`;}
@@ -639,6 +671,7 @@ function start(mode,opt){const p=P();
   if(mode==='daily'){S.day=opt||d;pz=dailyFor(S.day);}
   else if(mode==='challenge')pz=makePuzzle(p.chr,p.chc,Math.random);
   else if(mode==='mystery')pz=makeMystery(p.mlevel,Math.random);
+  else if(mode==='pic'){pz=makePic(nextPic(),Math.random);}
   else{mode='level';pz=p.level==='custom'?makePuzzle(p.cr,p.cc,Math.random):makePuzzle(p.level,p.level,Math.random);}
   if(S.saved&&S.saved.mode===mode)S.saved=null;
   Object.assign(S,{screen:'play',mode,pz,rects:[],hist:[],marks:{},drag:null,sec:0,hints:0,focus:-1,stage:0,markMode:false,confirm:null,chLeft:mode==='challenge'?p.cmin*60:180,chMin:p.cmin,chCount:0,msg:'',bad:false,result:null,zoom:1,pan:false,reveal:false});
@@ -659,8 +692,9 @@ function onSolved(){const p=P();
   if(S.mode==='challenge'){fx('win');S.chCount++;Object.assign(S,{pz:makePuzzle(S.pz.r,S.pz.c,Math.random),rects:[],hist:[],marks:{},focus:-1,stage:0,msg:'+1! Puzzle berikutnya sudah siap.',bad:false});drawBoard(true);drawPanel();return;}
   S.screen='win';const key=keyOf(S.mode,S.pz.r,S.pz.c);const newRec=record(key,S.sec,true);
   if(S.mode==='daily')p.dailyDone[S.day]=true;
-  p.history=[{m:S.mode,n:S.pz.n,r:S.pz.r,c:S.pz.c,t:S.sec,h:S.hints,d:today()}].concat(p.history).slice(0,300);
-  S.result={kind:S.mode,time:S.sec,hints:S.hints,n:S.pz.n,day:S.day,best:fmt(p.best[key]),newRec};
+  p.history=[Object.assign({m:S.mode,n:S.pz.n,r:S.pz.r,c:S.pz.c,t:S.sec,h:S.hints,d:today()},S.pz.pic?{p:S.pz.pic}:{})].concat(p.history).slice(0,300);
+  if(S.mode==='pic'&&S.pz.pic&&!p.picSeen.includes(S.pz.pic))p.picSeen.push(S.pz.pic);
+  S.result={kind:S.mode,pic:S.pz.pic,time:S.sec,hints:S.hints,n:S.pz.n,day:S.day,best:fmt(p.best[key]),newRec};
   S.saved=null;fx('win');persist();
   const b=document.getElementById('board');const motion=p.motion3d&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
   drawBoard();drawPanel();
@@ -760,7 +794,7 @@ load();
 if(S.saved&&S.saved.mode==='daily'&&!S.saved.day)S.saved=null;
 render();persist();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__S=S;window.__api={partition,withClues,makePuzzle,makeMystery,countSolutions,dailyFor,start,isSolved,openSheet};
+window.__S=S;window.__api={makePic,nextPic,PICS,partition,withClues,makePuzzle,makeMystery,countSolutions,dailyFor,start,isSolved,openSheet};
 }
 </script>
 </body>
