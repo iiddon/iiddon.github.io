@@ -133,11 +133,11 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 /* play */
 .play{flex-direction:row;gap:36px}
 .play-main{flex:1;display:flex;flex-direction:column;gap:16px;min-width:0;min-height:0}
-.play-top{display:flex;align-items:center;gap:10px;height:48px;flex:none}
+.play-top{position:relative;display:flex;align-items:center;gap:10px;height:48px;flex:none}
 .play-top .t{flex:1;display:flex;flex-direction:column;min-width:0}
-.play-top .t b{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.play-top .t b{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(18px,5.2vw,22px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .play-top .t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.saved{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--surf2);color:var(--muted);font-size:13px;font-weight:600;opacity:0;transition:opacity .3s}
+.saved{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);z-index:4;pointer-events:none;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.18);display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--surf2);color:var(--muted);font-size:13px;font-weight:600;opacity:0;transition:opacity .3s}
 .saved.on{opacity:1}
 .board-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;perspective:1600px}
 .board-wrap.zoomed{display:block;overflow:auto;-webkit-overflow-scrolling:touch;perspective:none}
@@ -679,8 +679,8 @@ const isSolved=(pz,rects)=>{if(rects.reduce((t,x)=>t+area(x),0)!==pz.r*pz.c||!re
   if(pz.hide)return rects.every(r=>{const i=pz.clues.findIndex(k=>inR(r,k[0],k[1]));return same(r,pz.sol[i]);});return true;};
 
 function drawPanel(){if(!document.getElementById('tVal'))return;const pz=S.pz,C=cols(),show=checkOn();
-  document.getElementById('mTitle').textContent=S.mode==='pic'?'???':MODES[S.mode];
-  document.getElementById('mSub').textContent=S.mode==='pic'?`Gambar Tersembunyi · ${pz.r} × ${pz.c}`:S.mode==='challenge'?`${pz.r} × ${pz.c} · selesai: ${S.chCount} puzzle`:S.mode==='daily'&&S.day!==today()?`Puzzle ${niceDate(S.day)}`:`${pz.r} × ${pz.c}`+(P().autoCheck?'':' · cek otomatis mati');
+  document.getElementById('mTitle').textContent=S.mode==='pic'?'???':S.mode==='challenge'&&innerWidth<345?'Tantangan':MODES[S.mode];
+  document.getElementById('mSub').textContent=S.mode==='pic'?`Gambar · ${pz.r} × ${pz.c}`:S.mode==='challenge'?`${pz.r} × ${pz.c} · ${S.chCount} selesai`:S.mode==='daily'&&S.day!==today()?`Puzzle ${niceDate(S.day)}`:`${pz.r} × ${pz.c}`+(P().autoCheck?'':' · cek otomatis mati');
   drawTimer();
   const ok={};if(show)S.rects.forEach(x=>{const f=check(pz,x);if(f.ok)ok[f.idx]=1;});
   const filled=filledOf(),tot=pz.r*pz.c;
