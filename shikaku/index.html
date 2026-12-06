@@ -1058,20 +1058,28 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)persist();}
 
 /* ================= BACK BUTTON ================= */
 let skipPop=false;
-let exiting=false;
-function guard(){if(exiting)return;try{if(!(history.state&&history.state.g))history.pushState({g:1},'');}catch(_){}}
+let exiting=false,cw=null;const GID=Date.now()+'-'+Math.random().toString(36).slice(2,7);
+function guard(){if(exiting)return;try{if(!(history.state&&history.state.g===GID))history.pushState({g:GID},'');}catch(_){}armCW();}
 function unguard(){}
-['pointerdown','keydown'].forEach(t=>document.addEventListener(t,()=>guard(),{capture:true,passive:true}));
-function doQuit(){persist();exiting=true;closeSheet();try{history.back();}catch(_){}setTimeout(()=>{if(document.visibilityState==='visible'){toast('Tekan tombol kembali sekali lagi untuk keluar.');setTimeout(()=>{exiting=false;},3500);}},700);}
+try{Object.defineProperty(window,'__cw',{get:()=>cw});}catch(_){}
+/* Android: CloseWatcher menangkap tombol/gesture kembali sebelum riwayat browser */
+function armCW(){if(cw||exiting||!('CloseWatcher' in window))return;try{cw=new CloseWatcher();cw.onclose=()=>{cw=null;onBack();setTimeout(armCW,0);};}catch(_){cw=null;}}
+/* aktivasi pengguna yang sah di HP adalah saat jari diangkat (click/touchend), bukan pointerdown */
+['click','touchend','pointerup','keydown'].forEach(t=>document.addEventListener(t,()=>guard(),{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')guard();});
+window.addEventListener('pageshow',()=>guard());
+function doQuit(){persist();exiting=true;closeSheet();if(cw){try{cw.destroy();}catch(_){}cw=null;}try{history.back();}catch(_){}setTimeout(()=>{if(document.visibilityState==='visible'){toast('Tekan tombol kembali sekali lagi untuk keluar.');setTimeout(()=>{exiting=false;},3500);}},700);}
 window.addEventListener('popstate',()=>{if(skipPop){skipPop=false;return;}
   if(exiting){try{history.back();}catch(_){}return;}
+  onBack();guard();});
+function onBack(){
   const sh=document.getElementById('sheet');
   if(document.getElementById('lb')){closeLb();guard();return;}
   if(sh.innerHTML){closeSheet();guard();return;}
   if(S.screen==='play'){openSheet('exit');return;}
   if(S.screen==='album'&&S.albSel){S.albSel=null;render();return;}
   if(S.screen!=='home'){goHome(true);return;}
-  openSheet('quit');});
+  openSheet('quit');}
 /* ================= NO PINCH ZOOM ================= */
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
