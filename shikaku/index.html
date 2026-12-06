@@ -150,7 +150,8 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .story-card{display:flex;flex-direction:column;gap:8px}.sline{margin:0;line-height:1.5}.ph{display:block;height:12px;border-radius:99px;background:var(--bg);margin:5px 0}
 .polas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(100%,330px);margin:6px 0}.pola{background:#fff;padding:4px 4px 12px;border-radius:4px;transform:rotate(var(--r));box-shadow:0 6px 14px rgba(0,0,0,.3)}.pola img{width:100%;display:block;image-rendering:pixelated}
 .story{font-size:15px;line-height:1.5;max-width:380px;margin:0}
-.winmos{display:grid;gap:3px;width:min(220px,58vw)}.winmos>*{width:100%;aspect-ratio:1;border-radius:4px;display:block;image-rendering:pixelated;background:var(--bg)}.winmos .hl{outline:3px solid var(--accent);outline-offset:-1px;animation:picin .6s cubic-bezier(.2,1.4,.4,1)}
+.winmos{display:grid;gap:3px;width:min(220px,58vw)}.winmos>*{width:100%;aspect-ratio:1;border-radius:4px;display:block;image-rendering:pixelated;background:var(--bg)}.winmos .mt{display:flex;align-items:center;justify-content:center;border:0;font-size:13px;color:var(--muted);background:var(--bg);min-height:0;cursor:pointer}.winmos .mt:active{transform:scale(.92)}
+.winmos .hl{outline:3px solid var(--accent);outline-offset:-1px;animation:picin .6s cubic-bezier(.2,1.4,.4,1)}
 .legs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:5px;width:100%}.leg{display:flex;align-items:center;gap:5px;padding:4px 7px;border-radius:9px;background:var(--bg);font-size:12px;font-weight:700}.leg i{width:15px;height:15px;border-radius:5px;flex:none;box-shadow:0 0 0 1.5px rgba(127,127,127,.35)}.leg.done{opacity:.5}
 .win-btns:has(.btn:nth-child(3)){flex-wrap:wrap}.win-btns:has(.btn:nth-child(3)) .primary{flex:1 1 100%;order:-1}
 @media (max-height:720px) and (max-width:600px){.kd{min-height:38px;font-size:12px}}
@@ -497,11 +498,12 @@ const mosTiles=m=>(m.n/m.t)*(m.n/m.t);
 const mosGrp=m=>MOSGROUPS.findIndex(g=>g.n===m.n&&g.t===m.t);
 const mosNum=m=>MOSAICS.filter(x=>mosGrp(x)===mosGrp(m)).indexOf(m)+1;
 const mosDone=m=>((P().mos||{})[m.id]||[]);
+const randTile=m=>{const d=new Set(mosDone(m)),l=[];for(let t=0;t<mosTiles(m);t++)if(!d.has(t))l.push(t);return l.length?l[Math.floor(Math.random()*l.length)]:0;};
 const nextTile=m=>{const d=new Set(mosDone(m));for(let t=0;t<mosTiles(m);t++)if(!d.has(t))return t;return 0;};
 function curMosaic(){const p=P();const l=p.mosLast&&MOSAICS.find(m=>m.id===p.mosLast);if(l&&mosDone(l).length<mosTiles(l))return l;return MOSAICS.find(m=>mosDone(m).length<mosTiles(m))||l||MOSAICS[0];}
 const mosRows=m=>Array.from({length:m.n},(_,i)=>m.rows.slice(i*m.n,i*m.n+m.n));
 const tileRows=(m,q)=>{const t=m.t,k=m.n/t,r0=Math.floor(q/k)*t,c0=(q%k)*t;return mosRows(m).slice(r0,r0+t).map(r=>r.slice(c0,c0+t));};
-function mosaicGrid(m,cls,o){o=o||{};const k=m.n/m.t,d=new Set(mosDone(m)),nx=o.click?nextTile(m):-1;let h=`<div class="${cls}" style="grid-template-columns:repeat(${k},minmax(0,1fr))">`;
+function mosaicGrid(m,cls,o){o=o||{};const k=m.n/m.t,d=new Set(mosDone(m)),nx=-1;let h=`<div class="${cls}" style="grid-template-columns:repeat(${k},minmax(0,1fr))">`;
   for(let t=0;t<k*k;t++){if(d.has(t))h+=`<img class="${o.hl===t?'hl':''}" src="${imgOf(m.id+':'+t,tileRows(m,t))}" alt="">`;
     else if(o.click)h+=`<button class="mt${t===nx?' nx':''}" data-act="mosplay" data-v="${m.id}:${t}" aria-label="Main potongan ${t+1}">${t===nx?'▶':t+1}</button>`;
     else h+=`<i class="mt">${o.num===false?'':t+1}</i>`;}
@@ -657,7 +659,7 @@ function homeHTML(){const p=P(),d=today(),dd=dailyFor(d),done=!!p.dailyDone[d],C
     else if(kind==='mosaic'){const m=curMosaic(),dn=mosDone(m).length,tot=mosTiles(m),fin=MOSAICS.filter(x=>mosDone(x).length>=mosTiles(x)).length;
       body=`${kinds}<div class="mhead"><b>Mozaik Raksasa</b><span class="muted">40 gambar besar, dibagi jadi 9 atau 16 potongan. Potongan yang selesai menempel di gambar besar.</span></div>`;
       pv=`${mosaicGrid(m,'pvg mpv',{num:false})}<div class="pvs"><div><div class="lab">POTONGAN</div><div class="disp">${dn}/${tot}</div></div><div><div class="lab">MOZAIK SELESAI</div><div class="disp">${fin}/${MOSAICS.length}</div></div></div>`;
-      go=`<div class="gorow"><button class="btn catbtn" data-act="go" data-v="mosaic">Semua mozaik</button><button class="go" style="background:#FFB3D1" data-act="mosplay" data-v="${m.id}">${dn>=tot?'Lihat mozaik':'Main potongan '+(nextTile(m)+1)}</button></div>`;}
+      go=`<div class="gorow"><button class="btn catbtn" data-act="go" data-v="mosaic">Semua mozaik</button><button class="go" style="background:#FFB3D1" data-act="mossel" data-v="${m.id}">${dn>=tot?'Lihat mozaik':'Pilih potongan'}</button></div>`;}
     else    {const found=foundIn(sz),k=sz===20?'pic20':'pic';
     const pl=`<div class="levels" style="grid-template-columns:repeat(2,minmax(0,1fr))">${[[10,'Santai'],[20,'Detail']].map(l=>`<button class="lv" data-act="plevel" data-v="${l[0]}" aria-pressed="${sz===l[0]}"><b>${l[1]}</b><small>${l[0]}×${l[0]} · ${picList(l[0]).length} gambar</small></button>`).join('')}</div>`;
     body=`${kinds}<div class="mhead"><b>Gambar Tersembunyi</b><span class="muted">Gambarnya dipilih acak dan baru terlihat setelah papan selesai. Tidak ada yang berulang.</span></div>${pl}`;
@@ -800,7 +802,7 @@ function mosaicHTML(){const m=MOSAICS.find(x=>x.id===S.mosSel)||curMosaic();cons
   return `<div class="screen scroll">${head('Mozaik Raksasa',`<span class="muted" style="font-size:14px">${MOSAICS.filter(x=>mosDone(x).length>=mosTiles(x)).length}/${MOSAICS.length} selesai</span>`)}
   <div class="mosl"><div class="mosbox">${full?`<img class="mosfull" src="${imgOf(m.id,mosRows(m))}" alt="${esc(m.name)}">`:mosaicGrid(m,'mosbig'+(tot>9?' m16':''),{click:true})}</div>
   <div class="albside"><div class="card"><div class="lab">MOZAIK #${mosNum(m)} · ${m.n}×${m.n} · POTONGAN ${m.t}×${m.t}</div><b class="disp" style="font-size:28px;display:block">${full?esc(m.name):'???'}</b><p class="muted" style="margin:2px 0 10px;font-size:14px">${full?'Mozaik selesai!':'Nama gambar muncul setelah semua potongan selesai.'}</p><div class="segs">${Array.from({length:tot},(_,t)=>`<i class="${mosDone(m).includes(t)?'on':''}"></i>`).join('')}</div><b style="display:block;margin-top:8px">${dn} / ${tot} potongan</b></div>
-  ${full?'':`<button class="go" style="background:#FFB3D1" data-act="mosplay" data-v="${m.id}:${nextTile(m)}">Main potongan ${nextTile(m)+1} · ${m.t} × ${m.t}</button>`}
+  ${full?'':`<p class="muted" style="margin:0;font-size:14px;text-align:center">Ketuk potongan mana saja untuk mulai, urutannya bebas.</p><button class="go" style="background:#FFB3D1" data-act="mosplay" data-v="${m.id}">Main potongan acak · ${m.t} × ${m.t}</button>`}
   <div class="card"><div class="lab">KOLEKSI MOZAIK</div><div class="mgrp">${MOSGROUPS.map((g,i)=>{const xs=MOSAICS.filter(x=>mosGrp(x)===i);return `<button data-act="mosgrp" data-v="${i}" aria-pressed="${i===gi}"><b>${g.lab.replace(' · ','<br>')} pot.</b><small>${xs.filter(x=>mosDone(x).length>=mosTiles(x)).length}/${xs.length}</small></button>`;}).join('')}</div>
   <div class="moslist">${grp.map(x=>{const a=mosDone(x).length,b2=mosTiles(x);return `<button class="mosrow" data-act="mossel" data-v="${x.id}" aria-pressed="${x.id===m.id}">${a>=b2?`<img src="${imgOf(x.id,mosRows(x))}" alt="">`:'<span>?</span>'}<div><b>${a>=b2?esc(x.name):'Mozaik #'+mosNum(x)}</b><small>${x.n}×${x.n} · ${b2} potongan ${x.t}×${x.t}</small></div><em>${a}/${b2}</em></button>`;}).join('')}</div></div>
   </div></div></div>`;}
@@ -910,8 +912,8 @@ function winHTML(){const r=S.result||{kind:'level'};
   if(r.kind==='mosaic'){const m=mosById(r.mos),dn=mosDone(m).length,tot=mosTiles(m);sec=`<button class="btn" style="background:var(--bg)" data-act="mossel" data-v="${m.id}">Lihat mozaik</button>`;
     if(dn>=tot){const nx=MOSAICS.find(x=>mosDone(x).length<mosTiles(x));title=esc(m.name)+'!';stats=[['WAKTU',fmt(r.time)],['POTONGAN',dn+'/'+tot]];prim=nx?'Mozaik berikutnya':'Semua mozaik';pa=nx?'mosplay':'go';v=nx?nx.id:'mosaic';
       topH=`<p class="soft" style="font-size:16px">Mozaik selesai! Gambar besarnya…</p><img class="mosfull reveal" src="${imgOf(m.id,mosRows(m))}" alt=""><h2 id="wTitle">${title}</h2>`;}
-    else{title=`Potongan ${r.tile+1} selesai!`;stats=[['WAKTU',fmt(r.time)],['PETUNJUK',String(r.hints)],['POTONGAN',dn+'/'+tot]];prim='Potongan berikutnya';pa='mosplay';v=m.id;
-      topH=`${mosaicGrid(m,'winmos',{hl:r.tile,num:false})}<h2 id="wTitle">${title}</h2><p class="soft" style="font-size:16px;margin:0">${dn} dari ${tot} potongan. Gambar besarnya mulai terlihat.</p>`;}}
+    else{title=`Potongan ${r.tile+1} selesai!`;stats=[['WAKTU',fmt(r.time)],['PETUNJUK',String(r.hints)],['POTONGAN',dn+'/'+tot]];prim='Potongan acak';pa='mosplay';v=m.id;
+      topH=`${mosaicGrid(m,'winmos',{hl:r.tile,click:true})}<p class="muted" style="font-size:13px;margin:0">Ketuk kotak kosong untuk memilih potongan berikutnya.</p><h2 id="wTitle">${title}</h2><p class="soft" style="font-size:16px;margin:0">${dn} dari ${tot} potongan. Gambar besarnya mulai terlihat.</p>`;}}
   return `${fxPieces(theme().fx)}<div class="win" role="dialog" aria-modal="true" aria-labelledby="wTitle">${topH||`<div class="badge" style="background:${bg}">${I.check}</div><h2 id="wTitle">${title}</h2><p class="soft" style="font-size:16px;line-height:1.5">${sub}</p>`}
     ${r.newRec&&r.kind!=='album'&&r.kind!=='mosaic'?'<span class="newrec">Rekor baru!</span>':''}
     ${stats.length?`<div class="win-stats">${stats.map(x=>`<div><div class="lab">${x[0]}</div><div class="disp">${x[1]}</div></div>`).join('')}</div>`:''}
@@ -1016,7 +1018,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
     case 'albplay':{const al=albById(v);if(albDone(al)>=6){S.albSel=al.id;S.screen='album';render();}else start('album',al.id);break;}
     case 'mossel':S.mosSel=v;S.mosGrp=null;p.mosLast=v;persist();S.screen='mosaic';render();break;
     case 'mosgrp':S.mosGrp=+v;render();break;
-    case 'mosplay':{const q=v.split(':'),mm=mosById(q[0]);if(q.length<2&&mosDone(mm).length>=mosTiles(mm)){S.mosSel=mm.id;S.screen='mosaic';render();}else start('mosaic',q.length>1?v:mm.id+':'+nextTile(mm));break;}
+    case 'mosplay':{const q=v.split(':'),mm=mosById(q[0]);if(q.length<2&&mosDone(mm).length>=mosTiles(mm)){S.mosSel=mm.id;S.screen='mosaic';render();}else start('mosaic',q.length>1?v:mm.id+':'+randTile(mm));break;}
     case 'homemode':p.homeMode=v;persist();render();break;
     case 'level':p.level=v==='custom'?'custom':+v;persist();render();break;
     case 'cstep':{const[k,d]=v.split(':');const B={cr:[16,20],cc:[16,20],chr:[4,10],chc:[4,10],cmin:[1,10]}[k];p[k]=Math.max(B[0],Math.min(B[1],p[k]+(+d)));persist();render();break;}
